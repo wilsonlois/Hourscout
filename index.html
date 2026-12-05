@@ -3,44 +3,60 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HourScout | Find Work That Fits Your Hours</title>
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   color: #17243b;
   background: #f5f8fc;
 }
+
 header {
   background: white;
   padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   border-bottom: 1px solid #e5eaf2;
 }
-.logo { font-size: 25px; font-weight: bold; }
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+}
+
 .logo span { color: #2584ed; }
-nav a { color: #17243b; text-decoration: none; margin-left: 16px; }
+
 .hero {
-  text-align: center;
-  padding: 65px 20px;
   background: #eaf3ff;
+  text-align: center;
+  padding: 48px 18px;
 }
-.hero h1 { font-size: 38px; margin: 0 0 15px; }
-.hero p { font-size: 18px; color: #52627a; }
+
+.hero h1 {
+  font-size: 36px;
+  margin: 0 0 14px;
+}
+
+.hero p { color: #52627a; }
+
 .search {
-  max-width: 760px;
-  margin: 25px auto 0;
+  max-width: 650px;
+  margin: 25px auto;
   background: white;
-  padding: 22px;
+  padding: 24px;
   border-radius: 14px;
-  box-shadow: 0 5px 25px #1b355015;
   text-align: left;
+  box-shadow: 0 5px 25px #1b355015;
 }
-label { display: block; font-weight: bold; margin: 14px 0 7px; }
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 16px 0 7px;
+}
+
 input, select {
   width: 100%;
   padding: 13px;
@@ -49,104 +65,296 @@ input, select {
   font-size: 16px;
   background: white;
 }
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.days label {
+  font-weight: normal;
+  margin: 5px 0;
+}
+
+.days input {
+  width: auto;
+  margin-right: 6px;
+}
+
 button {
   background: #247fe5;
   color: white;
   border: 0;
-  padding: 14px 22px;
+  padding: 14px 20px;
   border-radius: 7px;
   font-size: 16px;
   cursor: pointer;
-  margin-top: 18px;
+  margin-top: 20px;
 }
+
 .search button { width: 100%; }
-section { max-width: 900px; margin: 45px auto; padding: 0 20px; }
-h2 { font-size: 26px; }
-.features { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 18px; }
-.feature, .job {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  border: 1px solid #e5eaf2;
+
+section {
+  max-width: 850px;
+  margin: 38px auto;
+  padding: 0 18px;
 }
-.job { margin: 15px 0; }
+
+.job {
+  background: white;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.job h3 { margin-top: 0; }
+
+.job a {
+  color: #247fe5;
+  font-weight: bold;
+}
+
+.tag {
+  display: inline-block;
+  background: #eaf3ff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
 .muted { color: #68778d; }
-footer { text-align: center; padding: 30px; color: #68778d; }
-@media(max-width:600px) {
-  .hero h1 { font-size: 30px; }
-  nav a { margin-left: 8px; font-size: 14px; }
+
+.notice {
+  background: white;
+  border: 1px solid #e5eaf2;
+  border-radius: 10px;
+  padding: 18px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #68778d;
+}
+
+@media(max-width: 600px) {
+  .hero h1 { font-size: 29px; }
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="logo">Hour<span>Scout</span></div>
-  <nav><a href="#search">Find work</a><a href="#about">About</a></nav>
 </header>
 
 <div class="hero">
   <h1>Find work that fits your hours.</h1>
-  <p>Search for jobs around the days and times that suit your life.</p>
+  <p>Choose when you can work. Find jobs that fit around your life.</p>
 
-  <div class="search" id="search">
-    <label for="location">Where are you looking?</label>
-    <input id="location" placeholder="Town or postcode">
+  <div class="search">
 
-    <label for="days">Which days can you work?</label>
-    <select id="days">
-      <option value="">Choose your availability</option>
-      <option>Monday to Friday</option>
-      <option>Monday to Wednesday</option>
-      <option>Weekdays only</option>
-      <option>Weekends</option>
-      <option>Flexible days</option>
-    </select>
+    <label for="location">Town or postcode</label>
+    <input id="location" placeholder="e.g. Maidstone">
 
-    <label for="start">Earliest start time</label>
-    <input id="start" type="time">
+    <label>Which days can you work?</label>
 
-    <label for="finish">Latest finish time</label>
-    <input id="finish" type="time">
+    <div class="days">
+      <label><input type="checkbox" value="Monday"> Monday</label>
+      <label><input type="checkbox" value="Tuesday"> Tuesday</label>
+      <label><input type="checkbox" value="Wednesday"> Wednesday</label>
+      <label><input type="checkbox" value="Thursday"> Thursday</label>
+      <label><input type="checkbox" value="Friday"> Friday</label>
+      <label><input type="checkbox" value="Saturday"> Saturday</label>
+      <label><input type="checkbox" value="Sunday"> Sunday</label>
+    </div>
+
+    <label for="start">Earliest time you can start</label>
+    <input id="start" type="time" value="08:00">
+
+    <label for="finish">Latest time you can finish</label>
+    <input id="finish" type="time" value="17:00">
 
     <button onclick="searchJobs()">Find matching jobs</button>
-    <p id="message" class="muted"></p>
+
   </div>
 </div>
 
-<section id="results">
-  <h2>Your working hours matter.</h2>
-  <p class="muted">HourScout is being built to help people find work that fits their availability, not the other way around.</p>
-  <div class="features">
-    <div class="feature"><h3>Choose your days</h3><p>Look for work on the days you are available.</p></div>
-    <div class="feature"><h3>Set your hours</h3><p>Tell us when you can start and when you need to finish.</p></div>
-    <div class="feature"><h3>Find a better fit</h3><p>Spend less time looking through jobs with unsuitable shifts.</p></div>
+<section id="job-section">
+  <h2>Available vacancies</h2>
+  <p class="muted">
+    Only genuine vacancies added and checked by HourScout will appear here.
+  </p>
+
+  <div id="results" class="notice">
+    Loading verified vacancies...
   </div>
 </section>
 
-<section id="about">
-  <h2>Work should fit around life.</h2>
-  <p>HourScout is a new job-search idea focused on the working patterns people actually want.</p>
-  <p class="muted">We're getting ready to welcome our first employers and job listings.</p>
+<section>
+  <h2>Employers: advertise a vacancy</h2>
+  <div class="notice">
+    Looking for someone to work specific days and hours?
+
+    HourScout is being developed to connect employers with people
+    whose availability matches their vacancies.
+
+    We are preparing our employer vacancy submission service.
+    Please check back soon.
+  </div>
 </section>
 
-<footer>HourScout — Find work that fits your hours.</footer>
+<section>
+  <h2>Why HourScout?</h2>
+  <p>
+    Part-time doesn't mean the same thing to everyone.
+    We believe people should be able to search for work
+    by the actual days and hours they want to work.
+  </p>
+  <p>
+    Whether you need school-friendly hours, weekdays only,
+    or a particular shift, HourScout aims to make finding
+    the right working pattern easier.
+  </p>
+</section>
+
+<footer>
+  HourScout — Find work that fits your hours.
+</footer>
 
 <script>
-function searchJobs() {
-  const location = document.getElementById("location").value.trim();
-  const days = document.getElementById("days").value;
-  const start = document.getElementById("start").value;
-  const finish = document.getElementById("finish").value;
-  const message = document.getElementById("message");
+let allJobs = [];
 
-  if (!location || !days || !start || !finish) {
-    message.textContent = "Please enter your location, days and preferred hours.";
+async function loadJobs() {
+  const results = document.getElementById("results");
+
+  try {
+    const response = await fetch("./jobs.json");
+
+    if (!response.ok) {
+      throw new Error("Vacancy database unavailable");
+    }
+
+    const jobs = await response.json();
+
+    if (!Array.isArray(jobs)) {
+      throw new Error("Invalid vacancy database");
+    }
+
+    allJobs = jobs.filter(job =>
+      job &&
+      typeof job.title === "string" &&
+      typeof job.employer === "string" &&
+      typeof job.location === "string" &&
+      Array.isArray(job.days) &&
+      typeof job.start === "string" &&
+      typeof job.finish === "string" &&
+      typeof job.link === "string" &&
+      /^https?:\/\//i.test(job.link) &&
+      job.verified === true
+    );
+
+    showJobs(allJobs);
+
+  } catch (error) {
+    results.textContent =
+      "We couldn't load vacancies just now. Please try again later.";
+  }
+}
+
+function showJobs(jobs) {
+  const results = document.getElementById("results");
+  results.replaceChildren();
+
+  if (jobs.length === 0) {
+    results.textContent =
+      "There are currently no verified vacancies listed. Please check back soon.";
     return;
   }
 
-  message.textContent = "Thanks! HourScout is being built. Real matching job listings are coming soon.";
+  jobs.forEach(job => {
+    const card = document.createElement("article");
+    card.className = "job";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "Verified vacancy";
+
+    const title = document.createElement("h3");
+    title.textContent = job.title;
+
+    const employer = document.createElement("p");
+    employer.textContent = "Employer: " + job.employer;
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + job.location;
+
+    const days = document.createElement("p");
+    days.textContent = "Working days: " + job.days.join(", ");
+
+    const hours = document.createElement("p");
+    hours.textContent = "Hours: " + job.start + "–" + job.finish;
+
+    const link = document.createElement("a");
+    link.href = job.link;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "View original vacancy";
+
+    card.append(tag, title, employer, location, days, hours, link);
+    results.appendChild(card);
+  });
 }
+
+function searchJobs() {
+  const location = document.getElementById("location")
+    .value.trim().toLowerCase();
+
+  const days = [...document.querySelectorAll(
+    ".days input:checked"
+  )].map(input => input.value);
+
+  const start = document.getElementById("start").value;
+  const finish = document.getElementById("finish").value;
+
+  if (days.length === 0 || !start || !finish) {
+    alert("Please choose your working days and preferred hours.");
+    return;
+  }
+
+  if (finish <= start) {
+    alert("Your latest finish time must be after your earliest start time.");
+    return;
+  }
+
+  const matches = allJobs.filter(job => {
+    const locationMatches =
+      !location || job.location.toLowerCase().includes(location);
+
+    const daysMatch =
+      job.days.length > 0 &&
+      job.days.every(day => days.includes(day));
+
+    const hoursMatch =
+      job.start >= start &&
+      job.finish <= finish;
+
+    return locationMatches && daysMatch && hoursMatch;
+  });
+
+  showJobs(matches);
+
+  document.getElementById("job-section").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+loadJobs();
 </script>
 
 </body>
