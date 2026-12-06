@@ -411,11 +411,11 @@ async function searchJobs(){
       const jobSector=String(job.sector||job.category||"").trim().toLowerCase();
 
       const locationMatches=!location||jobLocation.includes(location);
-      
+      const sectorMatches=!selectedSector||jobSector===selectedSector;
 
       return locationMatches&&sectorMatches;
     });
-const sectorMatches=selectedSector===""||selectedSector==="any sector"||jobSector===selectedSector;
+
     const grouped={exact:[],partial:[],unknown:[]};
     filtered.forEach(job=>grouped[compareJob(job,availability)].push(job));
 
