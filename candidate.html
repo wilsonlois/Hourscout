@@ -9,33 +9,42 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7fb;color:#172b45;font-family:Arial,sans-serif}
-header{background:white;padding:20px;text-align:center;border-bottom:1px solid #e2e8f0}
+header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e2e8f0}
 .brand{display:flex;align-items:center;justify-content:center;gap:12px}
-.logo{width:65px;height:65px}
+.logo{width:62px;height:62px}
 .brand h1{margin:0;font-size:29px;color:#123d68}
 .brand p{margin:4px 0 0;color:#54708d;font-size:13px}
-main{max-width:650px;margin:28px auto;padding:0 16px}
-.card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17375e0c}
+main{max-width:760px;margin:24px auto;padding:0 14px}
+.card{background:white;border-radius:15px;padding:20px;margin-bottom:17px;box-shadow:0 3px 14px #17375e0c}
 h2,h3{color:#123d68}
-h2{margin:0 0 16px}
-label{display:block;font-weight:bold;margin:13px 0 6px}
-input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white}
-button,.button{display:inline-block;border:0;border-radius:9px;background:#1765a8;color:white;padding:13px 18px;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;margin:8px 5px 0 0}
+h2{margin-top:0}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white;color:#172b45}
+textarea{min-height:75px}
+button,.button{display:inline-block;border:0;border-radius:9px;background:#1765a8;color:white;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;margin:7px 5px 0 0}
 button.secondary,.button.secondary{background:#e8f0f8;color:#174c7b}
-.link{color:#1765a8;text-decoration:underline;cursor:pointer;display:inline-block;margin-top:14px}
+button.danger{background:#fce8e8;color:#9c2525}
 .small{font-size:13px;color:#64748b;line-height:1.5}
 .hidden{display:none!important}
 .status{padding:12px;background:#edf4fb;border-radius:8px;margin:12px 0;line-height:1.5}
 .day{border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin:10px 0}
-.day-title{font-weight:bold;margin-bottom:8px}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sectors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sectors label{font-weight:normal;margin:4px 0;display:flex;gap:7px;align-items:center}
-.sectors input,.day-title input{width:auto}
+.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checkgrid label{font-weight:normal;margin:4px 0;display:flex;gap:7px;align-items:center}
+.checkgrid input,.day-title input{width:auto}
 .profile-line{padding:10px 0;border-bottom:1px solid #edf0f4;overflow-wrap:anywhere}
 .profile-line strong{display:block;color:#52677e;font-size:13px;margin-bottom:4px}
-footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
-@media(max-width:420px){.sectors{grid-template-columns:1fr}}
+.job{border:1px solid #dce5ef;border-radius:11px;padding:15px;margin:12px 0}
+.job h3{margin:0 0 7px}
+.tag{display:inline-block;background:#edf4fb;color:#174c7b;border-radius:20px;padding:5px 9px;font-size:12px;margin:3px 3px 3px 0}
+.match{font-weight:bold;color:#17633a}
+.muted{color:#64748b}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{margin:0}
+.tabs button.active{background:#123d68}
+.section-title{margin-top:0}
+footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
+@media(max-width:430px){.checkgrid{grid-template-columns:1fr}.times{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -48,95 +57,157 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
       <path d="M34 75 Q35 58 43 52 Q50 48 57 52 Q65 58 66 75 Q50 84 34 75Z" fill="#1765A8"/>
       <path d="M39 53 Q50 47 61 53 L57 62 Q50 67 43 62Z" fill="#124C80"/>
     </svg>
-    <div>
-      <h1>My Scout</h1>
-      <p>Your personal HourScout profile</p>
-    </div>
+    <div><h1>My Scout</h1><p>Your personal HourScout profile</p></div>
   </div>
 </header>
 
 <main>
-  <section class="card" id="authPanel">
-    <h2>Welcome to My Scout</h2>
-    <p>Log in to see your saved profile, or create a free account.</p>
-    <div id="authMessage" class="status hidden"></div>
-    <label for="email">Email address</label>
-    <input id="email" type="email" autocomplete="email" placeholder="Your email address">
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
-    <div>
-      <button onclick="signIn()">Log in</button>
-      <button class="secondary" onclick="signUp()">Create account</button>
+<section class="card" id="authPanel">
+  <h2>Welcome to My Scout</h2>
+  <p>Log in to see your profile and matching jobs, or create a free account.</p>
+  <div id="authMessage" class="status hidden"></div>
+  <label for="email">Email address</label>
+  <input id="email" type="email" autocomplete="email" placeholder="Your email address">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+  <button onclick="signIn()">Log in</button>
+  <button class="secondary" onclick="signUp()">Create account</button>
+  <p><a href="#" onclick="forgotPassword();return false">Forgot your password?</a></p>
+  <p class="small">New accounts may need email confirmation before logging in.</p>
+</section>
+
+<section class="card hidden" id="resetPanel">
+  <h2>Choose a new password</h2>
+  <div id="resetMessage" class="status hidden"></div>
+  <label for="newPassword">New password</label>
+  <input id="newPassword" type="password" autocomplete="new-password">
+  <label for="confirmPassword">Confirm new password</label>
+  <input id="confirmPassword" type="password" autocomplete="new-password">
+  <button onclick="updatePassword()">Save new password</button>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
+    <h2 id="welcomeTitle">Welcome to My Scout</h2>
+    <p class="small">Your working preferences and job opportunities in one place.</p>
+    <div id="profileMessage" class="status hidden"></div>
+    <div id="profileView">
+      <div class="profile-line"><strong>Full name</strong><span id="viewName">Not added</span></div>
+      <div class="profile-line"><strong>Email</strong><span id="viewEmail"></span></div>
+      <div class="profile-line"><strong>Phone</strong><span id="viewPhone">Not added</span></div>
+      <div class="profile-line"><strong>Town or postcode</strong><span id="viewLocation">Not added</span></div>
+      <div class="profile-line"><strong>Travel postcode</strong><span id="viewPostcode">Not added</span></div>
+      <div class="profile-line"><strong>Travel radius</strong><span id="viewRadius">10 miles</span></div>
+      <div class="profile-line"><strong>Work location preference</strong><span id="viewWork">Any</span></div>
+      <div class="profile-line"><strong>Preferred sectors</strong><span id="viewSectors">Not added</span></div>
+      <div class="profile-line"><strong>Available days and hours</strong><span id="viewAvailability">Not added</span></div>
+      <button onclick="showEditor()">Edit my profile</button>
+      <a class="button secondary" href="index.html">Find jobs</a>
     </div>
-    <a class="link" onclick="forgotPassword()">Forgot your password?</a>
-    <p class="small">New accounts may need email confirmation before logging in.</p>
-  </section>
 
-  <section class="card hidden" id="resetPanel">
-    <h2>Choose a new password</h2>
-    <p>Enter your new password below.</p>
-    <div id="resetMessage" class="status hidden"></div>
-    <label for="newPassword">New password</label>
-    <input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
-    <label for="confirmPassword">Confirm new password</label>
-    <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it again">
-    <button onclick="updatePassword()">Save new password</button>
-  </section>
+    <form id="profileForm" class="hidden" onsubmit="saveProfile(event)">
+      <h3>Edit your details</h3>
+      <label for="fullName">Full name</label>
+      <input id="fullName" type="text" placeholder="Your full name">
+      <label for="phone">Phone number (optional)</label>
+      <input id="phone" type="tel" placeholder="Your phone number">
+      <label for="location">Town</label>
+      <input id="location" type="text" placeholder="Your town">
+      <label for="postcode">Postcode for travel distance</label>
+      <input id="postcode" type="text" placeholder="For example, SE18 1AA">
 
-  <section id="dashboard" class="hidden">
-    <div class="card">
-      <h2>Welcome to My Scout</h2>
-      <p>Your details and working preferences are saved here.</p>
-      <div id="profileMessage" class="status hidden"></div>
-      <div id="profileView">
-        <div class="profile-line"><strong>Full name</strong><span id="viewName">Not added yet</span></div>
-        <div class="profile-line"><strong>Email</strong><span id="viewEmail"></span></div>
-        <div class="profile-line"><strong>Phone</strong><span id="viewPhone">Not added</span></div>
-        <div class="profile-line"><strong>Town or postcode</strong><span id="viewLocation">Not added</span></div>
-        <div class="profile-line"><strong>Preferred sectors</strong><span id="viewSectors">Not added</span></div>
-        <div class="profile-line"><strong>Available days and hours</strong><span id="viewAvailability">Not added</span></div>
-        <button onclick="showEditor()">Edit my profile</button>
-        <a class="button secondary" href="index.html">Find jobs</a>
+      <label for="radius">How far are you willing to travel?</label>
+      <select id="radius">
+        <option value="5">5 miles</option>
+        <option value="10">10 miles</option>
+        <option value="15">15 miles</option>
+        <option value="20">20 miles</option>
+        <option value="25">25 miles</option>
+        <option value="50">50 miles</option>
+        <option value="0">Any distance</option>
+      </select>
+
+      <h3>Where would you like to work?</h3>
+      <p class="small">You can choose more than one.</p>
+      <div class="checkgrid" id="workChoices">
+        <label><input type="checkbox" value="Remote"> Remote</label>
+        <label><input type="checkbox" value="Hybrid"> Hybrid</label>
+        <label><input type="checkbox" value="In person"> In person</label>
+        <label><input type="checkbox" value="Any"> Any</label>
       </div>
 
-      <form id="profileForm" class="hidden" onsubmit="saveProfile(event)">
-        <h3>Edit your details</h3>
-        <label for="fullName">Full name</label>
-        <input id="fullName" type="text" placeholder="Your full name">
-        <label for="phone">Phone number (optional)</label>
-        <input id="phone" type="tel" placeholder="Your phone number">
-        <label for="location">Town or postcode</label>
-        <input id="location" type="text" placeholder="Where are you looking for work?">
+      <h3>Preferred sectors</h3>
+      <div class="checkgrid" id="sectorChoices">
+        <label><input type="checkbox" value="Healthcare"> Healthcare</label>
+        <label><input type="checkbox" value="Manufacturing"> Manufacturing</label>
+        <label><input type="checkbox" value="Office & Administration"> Office & Administration</label>
+        <label><input type="checkbox" value="Retail"> Retail</label>
+        <label><input type="checkbox" value="Education & Childcare"> Education & Childcare</label>
+        <label><input type="checkbox" value="Hospitality"> Hospitality</label>
+        <label><input type="checkbox" value="Cleaning"> Cleaning</label>
+        <label><input type="checkbox" value="Warehouse & Logistics"> Warehouse & Logistics</label>
+        <label><input type="checkbox" value="Customer Service"> Customer Service</label>
+        <label><input type="checkbox" value="Driving & Transport"> Driving & Transport</label>
+        <label><input type="checkbox" value="Construction"> Construction</label>
+        <label><input type="checkbox" value="Other"> Other</label>
+      </div>
 
-        <h3>Preferred sectors</h3>
-        <div class="sectors" id="sectorChoices">
-          <label><input type="checkbox" value="Healthcare"> Healthcare</label>
-          <label><input type="checkbox" value="Manufacturing"> Manufacturing</label>
-          <label><input type="checkbox" value="Office & Administration"> Office & Administration</label>
-          <label><input type="checkbox" value="Retail"> Retail</label>
-          <label><input type="checkbox" value="Education & Childcare"> Education & Childcare</label>
-          <label><input type="checkbox" value="Hospitality"> Hospitality</label>
-          <label><input type="checkbox" value="Cleaning"> Cleaning</label>
-          <label><input type="checkbox" value="Warehouse & Logistics"> Warehouse & Logistics</label>
-          <label><input type="checkbox" value="Customer Service"> Customer Service</label>
-          <label><input type="checkbox" value="Driving & Transport"> Driving & Transport</label>
-          <label><input type="checkbox" value="Construction"> Construction</label>
-          <label><input type="checkbox" value="Other"> Other</label>
-        </div>
+      <h3>When can you work?</h3>
+      <p class="small">Choose the days you can work and add your available times.</p>
+      <div id="availabilityFields"></div>
+      <button type="submit">Save my profile</button>
+      <button type="button" class="secondary" onclick="cancelEditor()">Cancel</button>
+    </form>
+  </div>
 
-        <h3>When can you work?</h3>
-        <p class="small">Choose available days and add your preferred times.</p>
-        <div id="availabilityFields"></div>
-        <button type="submit">Save my profile</button>
-        <button type="button" class="secondary" onclick="cancelEditor()">Cancel</button>
-      </form>
+  <div class="card">
+    <div class="tabs">
+      <button id="tabMatches" class="active" onclick="showTab('matches')">Matched jobs</button>
+      <button id="tabSaved" class="secondary" onclick="showTab('saved')">Saved jobs</button>
+      <button id="tabApplications" class="secondary" onclick="showTab('applications')">Applications</button>
+      <button id="tabAlerts" class="secondary" onclick="showTab('alerts')">Job alerts</button>
     </div>
-    <div class="card">
-      <h3>Your HourScout account</h3>
-      <p class="small">You can return to My Scout whenever you want to update your details.</p>
-      <button class="secondary" onclick="signOut()">Log out</button>
+
+    <div id="matchesSection">
+      <h2 class="section-title">Your matched jobs</h2>
+      <p class="small">Matches are based on your saved availability, sector, work location and travel preferences.</p>
+      <button onclick="loadJobs()">Refresh jobs</button>
+      <div id="matchMessage" class="status hidden"></div>
+      <div id="matchResults"><p class="muted">Loading vacancies…</p></div>
     </div>
-  </section>
+
+    <div id="savedSection" class="hidden">
+      <h2 class="section-title">Your saved jobs</h2>
+      <div id="savedResults">Loading saved jobs…</div>
+    </div>
+
+    <div id="applicationsSection" class="hidden">
+      <h2 class="section-title">Your applications</h2>
+      <p class="small">Record applications and update their progress here.</p>
+      <div id="applicationResults">Loading applications…</div>
+    </div>
+
+    <div id="alertsSection" class="hidden">
+      <h2 class="section-title">Job alert preferences</h2>
+      <p>Save the type of work you want to hear about. Automatic email alerts are not yet connected.</p>
+      <label for="alertFrequency">Preferred alert frequency</label>
+      <select id="alertFrequency">
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="when-added">Whenever suitable jobs are added</option>
+      </select>
+      <label><input id="alertsEnabled" type="checkbox" style="width:auto"> I want to receive job alerts</label>
+      <button onclick="saveAlerts()">Save alert preferences</button>
+      <div id="alertMessage" class="status hidden"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Your HourScout account</h3>
+    <p class="small">You can return to My Scout whenever you want to update your details.</p>
+    <button class="secondary" onclick="signOut()">Log out</button>
+  </div>
+</section>
 </main>
 
 <footer>My Scout · Part of HourScout · Find work that fits your life.</footer>
@@ -147,102 +218,161 @@ const SUPABASE_KEY="sb_publishable_YyYYvOCBlVsgm3CCZZ8DEA_6vzbYua1";
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 let currentUser=null;
-let savedProfile=null;
+let savedProfile={};
+let allJobs=[];
+let savedRows=[];
+let applicationRows=[];
 let recoveryMode=false;
+const postcodeCache={};
 
-function message(id,text){
+function msg(id,text){
   const el=document.getElementById(id);
   el.textContent=text;
   el.classList.remove("hidden");
 }
-function clearMessage(id){
-  document.getElementById(id).classList.add("hidden");
+function clearMsg(id){document.getElementById(id).classList.add("hidden")}
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function showOnly(id){
-  ["authPanel","resetPanel","dashboard"].forEach(panel=>{
-    document.getElementById(panel).classList.toggle("hidden",panel!==id);
-  });
+  ["authPanel","resetPanel","dashboard"].forEach(p=>document.getElementById(p).classList.toggle("hidden",p!==id));
 }
 function makeAvailabilityFields(){
   document.getElementById("availabilityFields").innerHTML=days.map(day=>`
     <div class="day">
-      <label class="day-title">
-        <input type="checkbox" id="day-${day}" style="width:auto" onchange="toggleDay('${day}')">
-        ${day}
-      </label>
+      <label class="day-title"><input type="checkbox" id="day-${day}" style="width:auto" onchange="toggleDay('${day}')"> ${day}</label>
       <div class="times">
-        <div><label for="start-${day}">Start time</label><input id="start-${day}" type="time" disabled></div>
-        <div><label for="finish-${day}">Finish time</label><input id="finish-${day}" type="time" disabled></div>
+        <div><label for="start-${day}">Available from</label><input id="start-${day}" type="time" disabled></div>
+        <div><label for="finish-${day}">Available until</label><input id="finish-${day}" type="time" disabled></div>
       </div>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 function toggleDay(day){
-  const enabled=document.getElementById("day-"+day).checked;
-  document.getElementById("start-"+day).disabled=!enabled;
-  document.getElementById("finish-"+day).disabled=!enabled;
+  const on=document.getElementById("day-"+day).checked;
+  document.getElementById("start-"+day).disabled=!on;
+  document.getElementById("finish-"+day).disabled=!on;
 }
 async function signUp(){
-  clearMessage("authMessage");
+  clearMsg("authMessage");
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
-  if(!email||password.length<6){
-    message("authMessage","Enter a valid email and a password of at least 6 characters.");
-    return;
-  }
-  const {error}=await client.auth.signUp({
-    email,password,
-    options:{emailRedirectTo:window.location.origin+window.location.pathname}
-  });
-  if(error){message("authMessage",error.message);return;}
-  message("authMessage","Please check your email to confirm your account, then log in.");
+  if(!email||password.length<6){msg("authMessage","Enter a valid email and a password of at least 6 characters.");return}
+  const {error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){msg("authMessage",error.message);return}
+  msg("authMessage","Please check your email to confirm your account, then log in.");
 }
 async function signIn(){
-  clearMessage("authMessage");
+  clearMsg("authMessage");
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   const {data,error}=await client.auth.signInWithPassword({email,password});
-  if(error){message("authMessage",error.message);return;}
+  if(error){msg("authMessage",error.message);return}
   await loadDashboard(data.user);
 }
 async function forgotPassword(){
-  clearMessage("authMessage");
+  clearMsg("authMessage");
   const email=document.getElementById("email").value.trim();
-  if(!email){
-    message("authMessage","Please enter your email address first.");
-    return;
-  }
-  const {error}=await client.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.origin+window.location.pathname
-  });
-  if(error){message("authMessage",error.message);return;}
-  message("authMessage","If an account exists for that email, a password reset link will be sent. Please check your inbox.");
+  if(!email){msg("authMessage","Please enter your email address first.");return}
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error){msg("authMessage",error.message);return}
+  msg("authMessage","If an account exists for that email, a reset link will be sent.");
 }
 async function updatePassword(){
-  clearMessage("resetMessage");
-  const password=document.getElementById("newPassword").value;
-  const confirm=document.getElementById("confirmPassword").value;
-  if(password.length<6){
-    message("resetMessage","Your password must be at least 6 characters.");
-    return;
-  }
-  if(password!==confirm){
-    message("resetMessage","The passwords do not match.");
-    return;
-  }
-  const {error}=await client.auth.updateUser({password});
-  if(error){message("resetMessage",error.message);return;}
+  clearMsg("resetMessage");
+  const p=document.getElementById("newPassword").value;
+  const c=document.getElementById("confirmPassword").value;
+  if(p.length<6){msg("resetMessage","Your password must be at least 6 characters.");return}
+  if(p!==c){msg("resetMessage","The passwords do not match.");return}
+  const {error}=await client.auth.updateUser({password:p});
+  if(error){msg("resetMessage",error.message);return}
   recoveryMode=false;
-  message("resetMessage","Your password has been changed. You can now log in with your new password.");
-  document.getElementById("email").value="";
-  document.getElementById("password").value="";
+  await client.auth.signOut();
   showOnly("authPanel");
-  message("authMessage","Your password has been updated. Please log in with your new password.");
+  msg("authMessage","Your password has been updated. Please log in.");
 }
 async function signOut(){
   await client.auth.signOut();
   currentUser=null;
   showOnly("authPanel");
+}
+function selectedValues(selector){
+  return [...document.querySelectorAll(selector+" input:checked")].map(x=>x.value);
+}
+function fillEditor(p){
+  document.getElementById("fullName").value=p.full_name||"";
+  document.getElementById("phone").value=p.phone||"";
+  document.getElementById("location").value=p.location||"";
+  document.getElementById("postcode").value=p.postcode||"";
+  document.getElementById("radius").value=String(p.radius_miles??10);
+  document.querySelectorAll("#sectorChoices input").forEach(x=>x.checked=(p.sectors||[]).includes(x.value));
+  let works=p.work_preferences||["Any"];
+  document.querySelectorAll("#workChoices input").forEach(x=>x.checked=works.includes(x.value));
+  const av=p.availability||{};
+  const chosen=p.available_days||[];
+  days.forEach(day=>{
+    const on=chosen.includes(day);
+    document.getElementById("day-"+day).checked=on;
+    document.getElementById("start-"+day).value=av[day]?.start||"";
+    document.getElementById("finish-"+day).value=av[day]?.finish||"";
+    toggleDay(day);
+  });
+}
+function displayProfile(p){
+  document.getElementById("welcomeTitle").textContent=p.full_name?"Welcome, "+p.full_name:"Welcome to My Scout";
+  document.getElementById("viewName").textContent=p.full_name||"Not added";
+  document.getElementById("viewEmail").textContent=currentUser.email||"";
+  document.getElementById("viewPhone").textContent=p.phone||"Not added";
+  document.getElementById("viewLocation").textContent=p.location||"Not added";
+  document.getElementById("viewPostcode").textContent=p.postcode||"Not added";
+  document.getElementById("viewRadius").textContent=(p.radius_miles===0?"Any distance":(p.radius_miles||10)+" miles");
+  document.getElementById("viewWork").textContent=(p.work_preferences||["Any"]).join(", ");
+  document.getElementById("viewSectors").textContent=(p.sectors||[]).join(", ")||"Any sector";
+  const av=p.availability||{};
+  const lines=days.filter(d=>(p.available_days||[]).includes(d)).map(d=>d+": "+(av[d]?.start||"To confirm")+" – "+(av[d]?.finish||"To confirm"));
+  document.getElementById("viewAvailability").textContent=lines.join(" · ")||"No days added yet";
+}
+function showEditor(){
+  document.getElementById("profileView").classList.add("hidden");
+  document.getElementById("profileForm").classList.remove("hidden");
+}
+function cancelEditor(){
+  fillEditor(savedProfile);
+  document.getElementById("profileForm").classList.add("hidden");
+  document.getElementById("profileView").classList.remove("hidden");
+}
+async function saveProfile(e){
+  e.preventDefault();
+  clearMsg("profileMessage");
+  const available_days=[];
+  const availability={};
+  for(const d of days){
+    if(document.getElementById("day-"+d).checked){
+      available_days.push(d);
+      availability[d]={start:document.getElementById("start-"+d).value,finish:document.getElementById("finish-"+d).value};
+    }
+  }
+  let work_preferences=selectedValues("#workChoices");
+  if(work_preferences.includes("Any"))work_preferences=["Any"];
+  if(!work_preferences.length)work_preferences=["Any"];
+  const profile={
+    id:currentUser.id,
+    full_name:document.getElementById("fullName").value.trim(),
+    phone:document.getElementById("phone").value.trim(),
+    location:document.getElementById("location").value.trim(),
+    postcode:document.getElementById("postcode").value.trim().toUpperCase(),
+    radius_miles:Number(document.getElementById("radius").value),
+    work_preferences,
+    sectors:selectedValues("#sectorChoices"),
+    available_days,availability
+  };
+  const {error}=await client.from("candidate_profiles").upsert(profile,{onConflict:"id"});
+  if(error){msg("profileMessage","Couldn't save your profile: "+error.message);return}
+  savedProfile=profile;
+  displayProfile(profile);
+  document.getElementById("profileForm").classList.add("hidden");
+  document.getElementById("profileView").classList.remove("hidden");
+  msg("profileMessage","Your profile has been saved.");
+  await loadJobs();
 }
 async function loadDashboard(user){
   if(recoveryMode)return;
@@ -250,77 +380,242 @@ async function loadDashboard(user){
   showOnly("dashboard");
   document.getElementById("viewEmail").textContent=user.email||"";
   const {data,error}=await client.from("candidate_profiles").select("*").eq("id",user.id).maybeSingle();
-  if(error){message("profileMessage","We couldn't load your profile: "+error.message);return;}
+  if(error){msg("profileMessage","Couldn't load your profile: "+error.message);return}
   savedProfile=data||{};
   displayProfile(savedProfile);
   fillEditor(savedProfile);
+  await Promise.all([loadJobs(),loadSaved(),loadApplications(),loadAlerts()]);
 }
-function displayProfile(profile){
-  document.getElementById("viewName").textContent=profile.full_name||"Not added yet";
-  document.getElementById("viewPhone").textContent=profile.phone||"Not added";
-  document.getElementById("viewLocation").textContent=profile.location||"Not added";
-  document.getElementById("viewSectors").textContent=(profile.sectors||[]).join(", ")||"Not added";
-  const availability=profile.availability||{};
-  const lines=days.filter(day=>(profile.available_days||[]).includes(day)).map(day=>{
-    const hours=availability[day]||{};
-    return day+": "+(hours.start||"Time to confirm")+" – "+(hours.finish||"Time to confirm");
-  });
-  document.getElementById("viewAvailability").textContent=lines.join(" · ")||"No days added yet";
-}
-function fillEditor(profile){
-  document.getElementById("fullName").value=profile.full_name||"";
-  document.getElementById("phone").value=profile.phone||"";
-  document.getElementById("location").value=profile.location||"";
-  const sectors=profile.sectors||[];
-  document.querySelectorAll("#sectorChoices input").forEach(box=>box.checked=sectors.includes(box.value));
-  const availability=profile.availability||{};
-  const availableDays=profile.available_days||[];
-  days.forEach(day=>{
-    const enabled=availableDays.includes(day);
-    document.getElementById("day-"+day).checked=enabled;
-    document.getElementById("start-"+day).value=availability[day]?.start||"";
-    document.getElementById("finish-"+day).value=availability[day]?.finish||"";
-    toggleDay(day);
+function showTab(name){
+  ["matches","saved","applications","alerts"].forEach(n=>{
+    document.getElementById(n+"Section").classList.toggle("hidden",n!==name);
+    const b=document.getElementById("tab"+n.charAt(0).toUpperCase()+n.slice(1));
+    b.classList.toggle("active",n===name);
+    b.classList.toggle("secondary",n!==name);
   });
 }
-function showEditor(){
-  document.getElementById("profileView").classList.add("hidden");
-  document.getElementById("profileForm").classList.remove("hidden");
+async function getPostcodePoint(postcode){
+  const key=String(postcode||"").replace(/\s+/g,"").toUpperCase();
+  if(!key)return null;
+  if(postcodeCache[key]!==undefined)return postcodeCache[key];
+  try{
+    const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(key));
+    const j=await r.json();
+    postcodeCache[key]=j.status===200?{lat:j.result.latitude,lon:j.result.longitude}:null;
+  }catch(e){postcodeCache[key]=null}
+  return postcodeCache[key];
 }
-function cancelEditor(){
-  fillEditor(savedProfile||{});
-  document.getElementById("profileForm").classList.add("hidden");
-  document.getElementById("profileView").classList.remove("hidden");
+function distanceMiles(a,b){
+  const rad=x=>x*Math.PI/180;
+  const dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+  const q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 3958.8*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
 }
-async function saveProfile(event){
-  event.preventDefault();
-  clearMessage("profileMessage");
-  const sectors=[...document.querySelectorAll("#sectorChoices input:checked")].map(box=>box.value);
-  const available_days=[];
-  const availability={};
-  for(const day of days){
-    if(document.getElementById("day-"+day).checked){
-      available_days.push(day);
-      availability[day]={
-        start:document.getElementById("start-"+day).value,
-        finish:document.getElementById("finish-"+day).value
-      };
+function jobSchedule(job){
+  if(job.schedule&&typeof job.schedule==="object")return job.schedule;
+  const out={};
+  (job.days||[]).forEach(d=>out[d]={start:job.start||"",finish:job.finish||""});
+  return out;
+}
+function compareHours(job,profile){
+  const schedule=jobSchedule(job);
+  const jobDays=Object.keys(schedule);
+  if(!jobDays.length)return "unknown";
+  const availability=profile.availability||{};
+  const daysAvailable=profile.available_days||[];
+  const overlapDays=jobDays.filter(d=>daysAvailable.includes(d));
+  if(!overlapDays.length)return "none";
+  if(job.hoursConfirmed!==true)return "unknown";
+  let exact=0,contained=0,overlap=0;
+  for(const d of jobDays){
+    const s=schedule[d],a=availability[d];
+    if(!s||!a||!s.start||!s.finish||!a.start||!a.finish)continue;
+    if(s.start===a.start&&s.finish===a.finish){exact++;contained++}
+    else if(s.start>=a.start&&s.finish<=a.finish)contained++;
+    if(s.start<a.finish&&s.finish>a.start)overlap++;
+  }
+  if(exact===jobDays.length)return "exact";
+  if(contained===jobDays.length)return "within";
+  if(overlap>0)return "partial";
+  return "none";
+}
+function workMode(job){
+  return String(job.workMode||job.work_mode||job.workLocation||"").toLowerCase().trim();
+}
+function normalMode(s){
+  if(s==="remote")return "Remote";
+  if(s==="hybrid")return "Hybrid";
+  if(s==="in person"||s==="in-person"||s==="onsite"||s==="on-site")return "In person";
+  return "";
+}
+async function matchJob(job,profile,candidatePoint){
+  const mode=normalMode(workMode(job));
+  const prefs=profile.work_preferences||["Any"];
+  if(!mode)return {type:"unknown",reason:"Work location to confirm"};
+  if(!prefs.includes("Any")&&!prefs.includes(mode))return {type:"none"};
+  let distance=null;
+  if(mode!=="Remote"){
+    const jobPC=job.postcode||job.postal_code||"";
+    if(!jobPC)return {type:"unknown",reason:"Workplace postcode to confirm"};
+    if(Number(profile.radius_miles)!==0){
+      if(!profile.postcode||!candidatePoint)return {type:"unknown",reason:"Your postcode needed for distance"};
+      const jobPoint=await getPostcodePoint(jobPC);
+      if(!jobPoint)return {type:"unknown",reason:"Workplace postcode could not be checked"};
+      distance=distanceMiles(candidatePoint,jobPoint);
+      if(distance>Number(profile.radius_miles||10))return {type:"none"};
     }
   }
-  const profile={
-    id:currentUser.id,
-    full_name:document.getElementById("fullName").value.trim(),
-    phone:document.getElementById("phone").value.trim(),
-    location:document.getElementById("location").value.trim(),
-    sectors,available_days,availability
+  const hours=compareHours(job,profile);
+  if(hours==="none")return {type:"none"};
+  return {type:hours,reason:distance===null?(mode==="Remote"?"Remote":"Distance not required"):distance.toFixed(1)+" miles away"};
+}
+function jobKey(job){
+  return String(job.id||job.job_id||[job.title,job.employer,job.location,job.postcode].join("|"));
+}
+function jobCard(job,type,reason,buttons){
+  const schedule=jobSchedule(job);
+  const times=Object.entries(schedule).map(([d,s])=>d+": "+(s.start||"To confirm")+"–"+(s.finish||"To confirm")).join(" · ");
+  const mode=normalMode(workMode(job))||"Work location to confirm";
+  const sector=job.sector||job.category||"Sector not specified";
+  return `<article class="job">
+    <h3>${safe(job.title||"Vacancy")}</h3>
+    <div>${safe(job.employer||"Employer not specified")} · ${safe(job.location||"Location to confirm")}</div>
+    <p><span class="tag">${safe(sector)}</span><span class="tag">${safe(mode)}</span></p>
+    <p class="match">${safe(type)}</p>
+    <p class="small">${safe(reason||"")}</p>
+    <p class="small">${safe(times||"Working hours to confirm")}</p>
+    <p class="small">${safe(job.description||"")}</p>
+    ${buttons}
+  </article>`;
+}
+async function loadJobs(){
+  const out=document.getElementById("matchResults");
+  out.innerHTML="<p class='muted'>Checking vacancies and distances…</p>";
+  clearMsg("matchMessage");
+  try{
+    const response=await fetch("jobs.json?refresh="+Date.now());
+    if(!response.ok)throw new Error("Could not load jobs.json");
+    const jobs=await response.json();
+    allJobs=Array.isArray(jobs)?jobs:[];
+    if(!allJobs.length){out.innerHTML="<p>No vacancies are listed yet. Please check again later.</p>";return}
+    const profile=savedProfile||{};
+    const candidatePoint=profile.postcode?await getPostcodePoint(profile.postcode):null;
+    const groups={exact:[],within:[],partial:[],unknown:[]};
+    for(const job of allJobs){
+      if(!job||job.verified===false)continue;
+      const sector=String(job.sector||job.category||"").trim().toLowerCase();
+      const wanted=profile.sectors||[];
+      if(wanted.length&&!wanted.some(x=>x.toLowerCase()===sector))continue;
+      const result=await matchJob(job,profile,candidatePoint);
+      if(result.type!=="none")groups[result.type].push({job,result});
+    }
+    let html="";
+    const labels={exact:"Exact hours matches",within:"Hours within your availability",partial:"Possible matches",unknown:"Details to confirm"};
+    for(const type of ["exact","within","partial","unknown"]){
+      if(!groups[type].length)continue;
+      html+=`<h3>${labels[type]}</h3>`;
+      for(const item of groups[type]){
+        const j=item.job,k=jobKey(j);
+        html+=jobCard(j,labels[type],item.result.reason,
+          `<button class="secondary" onclick="saveJob('${encodeURIComponent(k)}')">Save job</button>
+           <button onclick="trackJob('${encodeURIComponent(k)}')">I've applied</button>
+           ${j.applicationUrl?`<a class="button" href="${safe(j.applicationUrl)}" target="_blank" rel="noopener">Apply</a>`:""}`);
+      }
+    }
+    out.innerHTML=html||"<p>No vacancies currently match your preferences. Try widening your travel radius or updating your availability.</p>";
+  }catch(e){
+    out.innerHTML="<p>We couldn't load vacancies. Please try again later.</p>";
+    msg("matchMessage",e.message);
+  }
+}
+async function saveJob(encoded){
+  const key=decodeURIComponent(encoded);
+  const job=allJobs.find(j=>jobKey(j)===key);
+  if(!job)return;
+  const {error}=await client.from("saved_jobs").upsert({candidate_id:currentUser.id,job_key:key,job_data:job},{onConflict:"candidate_id,job_key"});
+  if(error){msg("matchMessage","Couldn't save job: "+error.message);return}
+  msg("matchMessage","Job saved to your list.");
+}
+async function loadSaved(){
+  const out=document.getElementById("savedResults");
+  const {data,error}=await client.from("saved_jobs").select("*").eq("candidate_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){out.textContent="Couldn't load saved jobs: "+error.message;return}
+  savedRows=data||[];
+  out.innerHTML=savedRows.length?savedRows.map(row=>jobCard(row.job_data,"Saved job","",`<button class="danger" onclick="removeSaved('${row.id}')">Remove saved job</button><button onclick="trackSaved('${row.id}')">I've applied</button>`)).join(""):"<p>You haven't saved any jobs yet.</p>";
+}
+async function removeSaved(id){
+  const {error}=await client.from("saved_jobs").delete().eq("id",id).eq("candidate_id",currentUser.id);
+  if(error){alert("Couldn't remove saved job: "+error.message);return}
+  await loadSaved();
+}
+async function trackJob(encoded){
+  const key=decodeURIComponent(encoded);
+  const job=allJobs.find(j=>jobKey(j)===key);
+  if(!job)return;
+  await createApplication(key,job);
+}
+async function trackSaved(id){
+  const row=savedRows.find(x=>String(x.id)===String(id));
+  if(row)await createApplication(row.job_key,row.job_data);
+}
+async function createApplication(key,job){
+  const {error}=await client.from("job_applications").upsert({
+    candidate_id:currentUser.id,job_key:key,job_data:job,application_status:"Applied",notes:""
+  },{onConflict:"candidate_id,job_key"});
+  if(error){alert("Couldn't record application: "+error.message);return}
+  alert("Your application has been added to My Scout.");
+  await loadApplications();
+}
+async function loadApplications(){
+  const out=document.getElementById("applicationResults");
+  const {data,error}=await client.from("job_applications").select("*").eq("candidate_id",currentUser.id).order("applied_at",{ascending:false});
+  if(error){out.textContent="Couldn't load applications: "+error.message;return}
+  applicationRows=data||[];
+  if(!applicationRows.length){out.innerHTML="<p>You haven't recorded any applications yet.</p>";return}
+  out.innerHTML=applicationRows.map(row=>`
+    <article class="job">
+      <h3>${safe(row.job_data?.title||"Vacancy")}</h3>
+      <p>${safe(row.job_data?.employer||"")}</p>
+      <label for="status-${row.id}">Application status</label>
+      <select id="status-${row.id}">
+        ${["Applied","Interview","Offer","Unsuccessful","Withdrawn"].map(s=>`<option ${row.application_status===s?"selected":""}>${s}</option>`).join("")}
+      </select>
+      <label for="notes-${row.id}">Notes</label>
+      <textarea id="notes-${row.id}">${safe(row.notes||"")}</textarea>
+      <button onclick="updateApplication('${row.id}')">Save update</button>
+      <button class="danger" onclick="deleteApplication('${row.id}')">Remove</button>
+    </article>`).join("");
+}
+async function updateApplication(id){
+  const status=document.getElementById("status-"+id).value;
+  const notes=document.getElementById("notes-"+id).value;
+  const {error}=await client.from("job_applications").update({application_status:status,notes,updated_at:new Date().toISOString()}).eq("id",id).eq("candidate_id",currentUser.id);
+  if(error){alert("Couldn't update application: "+error.message);return}
+  alert("Application updated.");
+  await loadApplications();
+}
+async function deleteApplication(id){
+  if(!confirm("Remove this application from your tracker?"))return;
+  const {error}=await client.from("job_applications").delete().eq("id",id).eq("candidate_id",currentUser.id);
+  if(error){alert("Couldn't remove application: "+error.message);return}
+  await loadApplications();
+}
+async function loadAlerts(){
+  const {data,error}=await client.from("candidate_profiles").select("alert_preferences").eq("id",currentUser.id).maybeSingle();
+  if(error)return;
+  const p=data?.alert_preferences||{};
+  document.getElementById("alertsEnabled").checked=!!p.enabled;
+  document.getElementById("alertFrequency").value=p.frequency||"weekly";
+}
+async function saveAlerts(){
+  const alert_preferences={
+    enabled:document.getElementById("alertsEnabled").checked,
+    frequency:document.getElementById("alertFrequency").value
   };
-  const {error}=await client.from("candidate_profiles").upsert(profile,{onConflict:"id"});
-  if(error){message("profileMessage","Couldn't save your profile: "+error.message);return;}
-  savedProfile=profile;
-  displayProfile(profile);
-  document.getElementById("profileForm").classList.add("hidden");
-  document.getElementById("profileView").classList.remove("hidden");
-  message("profileMessage","Your profile has been saved.");
+  const {error}=await client.from("candidate_profiles").update({alert_preferences}).eq("id",currentUser.id);
+  if(error){msg("alertMessage","Couldn't save preferences: "+error.message);return}
+  savedProfile.alert_preferences=alert_preferences;
+  msg("alertMessage","Your job alert preferences have been saved. Automatic emails are not yet connected.");
 }
 makeAvailabilityFields();
 
