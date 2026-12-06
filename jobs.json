@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "title": "Office Assistant",
+    "employer": "HourScout Test Employer",
+    "location": "Plumstead",
+    "sector": "Office & Administration",
+    "schedule": {
+      "Monday": {
+        "start": "09:00",
+        "finish": "13:00"
+      }
+    },
+    "hoursConfirmed": true,
+    "verified": true,
+    "hoursPerWeek": "4",
+    "description": "TEST LISTING ONLY - fictional vacancy for checking HourScout search."
+  }
+]
