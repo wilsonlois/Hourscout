@@ -103,6 +103,25 @@ footer a{color:white}
 </div>
 
 <div class="field">
+<label for="sector">Type of work you're looking for</label>
+<select id="sector">
+<option value="">Any sector</option>
+<option value="Healthcare">Healthcare</option>
+<option value="Manufacturing">Manufacturing</option>
+<option value="Office & Administration">Office & Administration</option>
+<option value="Retail">Retail</option>
+<option value="Education & Childcare">Education & Childcare</option>
+<option value="Hospitality">Hospitality</option>
+<option value="Cleaning">Cleaning</option>
+<option value="Warehouse & Logistics">Warehouse & Logistics</option>
+<option value="Customer Service">Customer Service</option>
+<option value="Driving & Transport">Driving & Transport</option>
+<option value="Construction">Construction</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
 <label>Which days can you work?</label>
 <div class="day-list" id="dayList"></div>
 </div>
@@ -375,6 +394,7 @@ async function searchJobs(){
   }
 
   const location=document.getElementById("location").value.trim().toLowerCase();
+  const selectedSector=document.getElementById("sector").value.trim().toLowerCase();
   const button=document.getElementById("searchButton");
   button.disabled=true;
   searchMessage.textContent="Searching vacancies...";
@@ -387,8 +407,13 @@ async function searchJobs(){
 
     const visibleJobs=jobs.filter(job=>job&&job.verified!==false);
     const filtered=visibleJobs.filter(job=>{
-      if(!location)return true;
-      return String(job.location||"").toLowerCase().includes(location);
+      const jobLocation=String(job.location||"").toLowerCase();
+      const jobSector=String(job.sector||job.category||"").trim().toLowerCase();
+
+      const locationMatches=!location||jobLocation.includes(location);
+      const sectorMatches=!selectedSector||jobSector===selectedSector;
+
+      return locationMatches&&sectorMatches;
     });
 
     const grouped={exact:[],partial:[],unknown:[]};
@@ -396,7 +421,7 @@ async function searchJobs(){
 
     const total=grouped.exact.length+grouped.partial.length+grouped.unknown.length;
     if(total===0){
-      results.innerHTML=`<div class="content-section"><h2>No matching vacancies found yet</h2><p>Try a different location or availability pattern. New vacancies may be added as employers submit them.</p></div>`;
+      results.innerHTML=`<div class="content-section"><h2>No matching vacancies found yet</h2><p>Try a different location, job sector or availability pattern. New vacancies may be added as employers submit them.</p></div>`;
     }else{
       results.innerHTML=`<h2>Search results</h2>`+
         showGroup("Exact matches",grouped.exact,"exact")+
