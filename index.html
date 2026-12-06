@@ -2,385 +2,775 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="bnaduDF20aiUdab4beJpkD2EUxJ2V7oCD9m8CZjAA5k" />
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HourScout – Find Work That Fits Your Hours | UK Jobs</title>
-  <meta name="description" content="Find UK jobs that fit your hours. Search part-time, school-hours and weekday jobs by your preferred working days and times with HourScout.">
-<style>
-* { box-sizing: border-box; }
+  <meta name="google-site-verification" content="bnaduDF20aiUdab4beJpkD2EUxJ2V7oCD9m8CZjAA5k">
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: #17243b;
-  background: #f5f8fc;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-header {
-  background: white;
-  padding: 20px;
-  border-bottom: 1px solid #e5eaf2;
-}
+  <title>HourScout | Find Work That Fits Your Life</title>
 
-.logo {
-  font-size: 27px;
-  font-weight: bold;
-}
+  <meta name="description" content="Find work that fits your life with HourScout. Search verified UK vacancies by your preferred working days, hours and location.">
 
-.logo span { color: #2584ed; }
+  <meta name="theme-color" content="#102b50">
 
-.hero {
-  background: #eaf3ff;
-  text-align: center;
-  padding: 48px 18px;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-.hero h1 {
-  font-size: 36px;
-  margin: 0 0 14px;
-}
+    html {
+      scroll-behavior: smooth;
+    }
 
-.hero p { color: #52627a; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #172b46;
+      background: #f5f8fc;
+      line-height: 1.5;
+    }
 
-.search {
-  max-width: 650px;
-  margin: 25px auto;
-  background: white;
-  padding: 24px;
-  border-radius: 14px;
-  text-align: left;
-  box-shadow: 0 5px 25px #1b355015;
-}
+    a {
+      color: inherit;
+    }
 
-label {
-  display: block;
-  font-weight: bold;
-  margin: 16px 0 7px;
-}
+    /* HEADER AND MENU */
 
-input, select {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ccd5e2;
-  border-radius: 7px;
-  font-size: 16px;
-  background: white;
-}
+    header {
+      min-height: 64px;
+      background: #ffffff;
+      border-bottom: 1px solid #e4eaf2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 5%;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-.days {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-}
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: #102b50;
+      text-decoration: none;
+    }
 
-.days label {
-  font-weight: normal;
-  margin: 5px 0;
-}
+    .logo span {
+      color: #2784ed;
+    }
 
-.days input {
-  width: auto;
-  margin-right: 6px;
-}
+    .menu {
+      position: relative;
+    }
 
-button {
-  background: #247fe5;
-  color: white;
-  border: 0;
-  padding: 14px 20px;
-  border-radius: 7px;
-  font-size: 16px;
-  cursor: pointer;
-  margin-top: 20px;
-}
+    .menu summary {
+      list-style: none;
+      cursor: pointer;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      border-radius: 9px;
+      background: #f0f5fb;
+    }
 
-.search button { width: 100%; }
+    .menu summary::-webkit-details-marker {
+      display: none;
+    }
 
-section {
-  max-width: 850px;
-  margin: 38px auto;
-  padding: 0 18px;
-}
+    .menu summary span {
+      display: block;
+      width: 21px;
+      height: 2px;
+      border-radius: 3px;
+      background: #102b50;
+    }
 
-.job {
-  background: white;
-  border: 1px solid #e5eaf2;
-  border-radius: 12px;
-  padding: 20px;
-  margin: 16px 0;
-}
+    .menu nav {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 210px;
+      background: #ffffff;
+      border: 1px solid #e2e9f2;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 10px 30px rgba(16, 43, 80, 0.15);
+    }
 
-.job h3 { margin-top: 0; }
+    .menu nav a {
+      display: block;
+      padding: 12px;
+      text-decoration: none;
+      color: #183452;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 7px;
+    }
 
-.job a {
-  color: #247fe5;
-  font-weight: bold;
-}
+    .menu nav a:hover {
+      background: #edf5ff;
+      color: #247fe5;
+    }
 
-.tag {
-  display: inline-block;
-  background: #eaf3ff;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
+    /* HOMEPAGE AND SEARCH */
 
-.muted { color: #68778d; }
+    .hero {
+      background: linear-gradient(135deg, #eaf3ff, #f7faff);
+      padding: 24px 16px 30px;
+    }
 
-.notice {
-  background: white;
-  border: 1px solid #e5eaf2;
-  border-radius: 10px;
-  padding: 18px;
-  line-height: 1.6;
-}
+    .hero-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
 
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #68778d;
-}
+    .intro {
+      text-align: center;
+      margin-bottom: 18px;
+    }
 
-@media(max-width: 600px) {
-  .hero h1 { font-size: 29px; }
-}
-</style>
+    .intro h1 {
+      margin: 0 0 7px;
+      color: #102b50;
+      font-size: clamp(27px, 5vw, 39px);
+      line-height: 1.15;
+      letter-spacing: -1px;
+    }
+
+    .intro p {
+      margin: 0;
+      color: #536780;
+      font-size: 15px;
+    }
+
+    .search-card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(23, 57, 95, 0.09);
+      border: 1px solid #e6edf6;
+    }
+
+    .search-card h2 {
+      font-size: 19px;
+      margin: 0 0 4px;
+      color: #102b50;
+    }
+
+    .search-help {
+      color: #687b92;
+      font-size: 13px;
+      margin: 0 0 16px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 15px 0 6px;
+      color: #243d5b;
+    }
+
+    input[type="text"],
+    input[type="time"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 12px;
+      border: 1px solid #ccd7e5;
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 16px;
+      color: #172b46;
+    }
+
+    input:focus {
+      outline: 2px solid #9ccaff;
+      border-color: #2784ed;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .day-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 7px;
+      border: 1px solid #e0e8f2;
+      border-radius: 8px;
+      background: #f8fafd;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .day-option input {
+      accent-color: #247fe5;
+      margin: 0;
+    }
+
+    .time-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .primary-button {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      background: #247fe5;
+      color: #ffffff;
+      padding: 15px 18px;
+      margin-top: 21px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      background: #176ac5;
+    }
+
+    .search-note {
+      text-align: center;
+      font-size: 12px;
+      color: #718198;
+      margin: 12px 0 0;
+    }
+
+    /* PAGE SECTIONS */
+
+    section.content-section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 35px 18px;
+      scroll-margin-top: 75px;
+    }
+
+    .section-heading {
+      color: #102b50;
+      font-size: 25px;
+      margin: 0 0 8px;
+    }
+
+    .muted {
+      color: #667991;
+    }
+
+    .notice {
+      background: #ffffff;
+      border: 1px solid #e3eaf3;
+      border-radius: 12px;
+      padding: 19px;
+      color: #536780;
+    }
+
+    .job {
+      background: #ffffff;
+      border: 1px solid #e2eaf3;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 3px 12px rgba(23, 57, 95, 0.04);
+    }
+
+    .job h3 {
+      color: #102b50;
+      margin: 7px 0;
+      font-size: 19px;
+    }
+
+    .job p {
+      margin: 7px 0;
+      color: #536780;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #eaf3ff;
+      color: #176ac5;
+      border-radius: 20px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .job a {
+      display: inline-block;
+      margin-top: 10px;
+      color: #247fe5;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .job a:hover {
+      text-decoration: underline;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid #e3eaf3;
+      border-radius: 13px;
+      padding: 21px;
+      margin-top: 15px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      color: #102b50;
+    }
+
+    .employer-button {
+      display: inline-block;
+      background: #247fe5;
+      color: #ffffff;
+      padding: 13px 19px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .employer-button:hover {
+      background: #176ac5;
+    }
+
+    /* FOOTER */
+
+    footer {
+      background: #102b50;
+      color: #ffffff;
+      text-align: center;
+      padding: 25px 18px;
+      margin-top: 20px;
+    }
+
+    footer p {
+      margin: 5px 0;
+      font-size: 13px;
+      color: #d4e2f3;
+    }
+
+    /* MOBILE LAYOUT */
+
+    @media (max-width: 600px) {
+      header {
+        min-height: 58px;
+        padding: 8px 16px;
+      }
+
+      .logo {
+        font-size: 23px;
+      }
+
+      .hero {
+        padding: 19px 12px 24px;
+      }
+
+      .intro {
+        margin-bottom: 14px;
+      }
+
+      .intro h1 {
+        font-size: 29px;
+      }
+
+      .intro p {
+        font-size: 14px;
+      }
+
+      .search-card {
+        padding: 17px;
+        border-radius: 12px;
+      }
+
+      .days {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      section.content-section {
+        padding: 28px 16px;
+      }
+
+      .section-heading {
+        font-size: 23px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- HourScout dropdown menu -->
-<div style="text-align:right; padding:15px 20px; position:relative; z-index:1000;">
-  <details style="display:inline-block; text-align:left;">
-    <summary style="font-size:28px; cursor:pointer; list-style:none; color:#12345a;">
-      ☰
-    </summary>
-    <div style="background:white; padding:15px; border:1px solid #ddd; border-radius:8px; min-width:180px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">
-      <a href="#home" style="display:block; padding:10px; color:#12345a;">Home</a>
-      <a href="#jobs" style="display:block; padding:10px; color:#12345a;">Find Jobs</a>
-      <a href="#about" style="display:block; padding:10px; color:#12345a;">About HourScout</a>
-      <a href="#employers" style="display:block; padding:10px; color:#12345a;">For Employers</a>
-      <a href="#contact" style="display:block; padding:10px; color:#12345a;">Contact Us</a>
+  <!-- HEADER AND DROPDOWN MENU -->
+
+  <header>
+    <a href="#home" class="logo">Hour<span>Scout</span></a>
+
+    <details class="menu" id="site-menu">
+      <summary aria-label="Open website menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </summary>
+
+      <nav aria-label="Main menu">
+        <a href="#home">Home</a>
+        <a href="#jobs">Find Jobs</a>
+        <a href="#about">About HourScout</a>
+        <a href="#employers">For Employers</a>
+        <a href="#contact">Contact Us</a>
+      </nav>
+    </details>
+  </header>
+
+  <main>
+
+    <!-- HOMEPAGE: SEARCH IS THE MAIN FOCUS -->
+
+    <div class="hero" id="home">
+      <div class="hero-inner">
+
+        <div class="intro">
+          <h1>Find work that fits your life.</h1>
+          <p>Tell us when you can work. Discover opportunities that fit around you.</p>
+        </div>
+
+        <div class="search-card">
+          <h2>Find your working match</h2>
+          <p class="search-help">
+            Search verified vacancies by location, days and hours.
+          </p>
+
+          <form id="job-search">
+
+            <label class="field-label" for="location">
+              Where would you like to work?
+            </label>
+
+            <input
+              type="text"
+              id="location"
+              placeholder="Town or postcode, e.g. Maidstone"
+            >
+
+            <label class="field-label">
+              Which days are you available?
+            </label>
+
+            <div class="days">
+              <label class="day-option"><input type="checkbox" value="Monday"> Monday</label>
+              <label class="day-option"><input type="checkbox" value="Tuesday"> Tuesday</label>
+              <label class="day-option"><input type="checkbox" value="Wednesday"> Wednesday</label>
+              <label class="day-option"><input type="checkbox" value="Thursday"> Thursday</label>
+              <label class="day-option"><input type="checkbox" value="Friday"> Friday</label>
+              <label class="day-option"><input type="checkbox" value="Saturday"> Saturday</label>
+              <label class="day-option"><input type="checkbox" value="Sunday"> Sunday</label>
+            </div>
+
+            <div class="time-fields">
+              <div>
+                <label class="field-label" for="start">
+                  Earliest start
+                </label>
+                <input type="time" id="start" value="08:00">
+              </div>
+
+              <div>
+                <label class="field-label" for="finish">
+                  Latest finish
+                </label>
+                <input type="time" id="finish" value="17:00">
+              </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+              Find matching jobs
+            </button>
+
+            <p class="search-note">
+              Your search is based on the working days and times listed for each vacancy.
+            </p>
+
+          </form>
+        </div>
+      </div>
     </div>
-  </details>
-</div>
-<!-- End HourScout menu -->
 
-<header>
-  <div class="logo">Hour<span>Scout</span></div>
-</header>
+    <!-- JOB RESULTS -->
 
-<div class="hero">
-  <h1>Find work that fits your hours.</h1>
-  <p>Choose when you can work. Find jobs that fit around your life.</p>
+    <section class="content-section" id="jobs">
+      <h2 class="section-heading">Job opportunities</h2>
 
-  <div class="search">
+      <p class="muted">
+        Explore vacancies checked by HourScout, with working patterns clearly displayed.
+      </p>
 
-    <label for="location">Town or postcode</label>
-    <input id="location" placeholder="e.g. Maidstone">
+      <div id="results" class="notice" aria-live="polite">
+        Loading verified vacancies...
+      </div>
+    </section>
 
-    <label>Which days can you work?</label>
+    <!-- ABOUT HOURS COUT -->
 
-    <div class="days">
-      <label><input type="checkbox" value="Monday"> Monday</label>
-      <label><input type="checkbox" value="Tuesday"> Tuesday</label>
-      <label><input type="checkbox" value="Wednesday"> Wednesday</label>
-      <label><input type="checkbox" value="Thursday"> Thursday</label>
-      <label><input type="checkbox" value="Friday"> Friday</label>
-      <label><input type="checkbox" value="Saturday"> Saturday</label>
-      <label><input type="checkbox" value="Sunday"> Sunday</label>
-    </div>
+    <section class="content-section" id="about">
+      <h2 class="section-heading">About HourScout</h2>
 
-    <label for="start">Earliest time you can start</label>
-    <input id="start" type="time" value="08:00">
+      <div class="info-card">
+        <h3>Work should fit around your life.</h3>
 
-    <label for="finish">Latest time you can finish</label>
-    <input id="finish" type="time" value="17:00">
+        <p>
+          Finding the right job isn't just about the job title.
+          It's also about finding working days and hours that fit your life.
+        </p>
 
-    <button onclick="searchJobs()">Find matching jobs</button>
+        <p>
+          Whether you're balancing family commitments, school runs,
+          another job, studies or simply want a working pattern that
+          suits you, HourScout aims to make the search easier.
+        </p>
 
-  </div>
-</div>
+        <p>
+          We bring jobseekers and employers together by focusing on
+          availability, working patterns and real opportunities.
+        </p>
+      </div>
+    </section>
 
-<section id="job-section">
-  <h2>Available vacancies</h2>
-  <p class="muted">
-    Only genuine vacancies added and checked by HourScout will appear here.
-  </p>
+    <!-- EMPLOYERS -->
 
-  <div id="results" class="notice">
-    Loading verified vacancies...
-  </div>
-</section>
+    <section class="content-section" id="employers">
+      <h2 class="section-heading">For Employers</h2>
 
-<section>
-  <h2>Employers: advertise a vacancy</h2>
-  <div class="notice">
-    Looking for someone to work specific days and hours?
+      <div class="info-card">
+        <h3>Find people whose availability fits your vacancy.</h3>
 
-    HourScout is being developed to connect employers with people
-    whose availability matches their vacancies.
+        <p>
+          HourScout helps employers connect with people looking for
+          working patterns that match the hours they need.
+        </p>
 
-    We are preparing our employer vacancy submission service.
-    Please check back soon.
-  </div>
-</section>
+        <p>
+          Submit your vacancy with the exact working days and times,
+          location and pay details. Each submission is reviewed before
+          it can appear on the website.
+        </p>
 
-<section>
-  <h2>Why HourScout?</h2>
-  <p>
-    Part-time doesn't mean the same thing to everyone.
-    We believe people should be able to search for work
-    by the actual days and hours they want to work.
-  </p>
-  <p>
-    Whether you need school-friendly hours, weekdays only,
-    or a particular shift, HourScout aims to make finding
-    the right working pattern easier.
-  </p>
-</section>
+        <p>
+          There is currently no charge to submit a vacancy.
+        </p>
 
-<footer>
-  HourScout — Find work that fits your hours.
-</footer>
+        <a
+          class="employer-button"
+          href="https://docs.google.com/forms/d/e/1FAIpQLScid4UTCZN1bdpxjWCZcaTd_TlLnH7nlvaUSrA1OaKzO89DNA/viewform"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Submit a Job Vacancy
+        </a>
+      </div>
+    </section>
 
-<script>
-let allJobs = [];
+    <!-- CONTACT -->
 
-async function loadJobs() {
-  const results = document.getElementById("results");
+    <section class="content-section" id="contact">
+      <h2 class="section-heading">Contact HourScout</h2>
 
-  try {
-    const response = await fetch("./jobs.json");
+      <div class="notice">
+        <p>
+          Are you an employer interested in listing a vacancy?
+          You can submit your job details using our employer form.
+        </p>
 
-    if (!response.ok) {
-      throw new Error("Vacancy database unavailable");
+        <a
+          class="employer-button"
+          href="https://docs.google.com/forms/d/e/1FAIpQLScid4UTCZN1bdpxjWCZcaTd_TlLnH7nlvaUSrA1OaKzO89DNA/viewform"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contact us about a vacancy
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <a href="#home" class="logo" style="color:#ffffff;">
+      Hour<span>Scout</span>
+    </a>
+
+    <p>Find work that fits your life.</p>
+    <p>Connecting people and employers through better working matches.</p>
+    <p>© 2026 HourScout</p>
+  </footer>
+
+  <script>
+    let allJobs = [];
+
+    const form = document.getElementById("job-search");
+    const results = document.getElementById("results");
+    const menu = document.getElementById("site-menu");
+
+    // Close the dropdown after someone chooses a menu link.
+
+    document.querySelectorAll(".menu nav a").forEach(link => {
+      link.addEventListener("click", () => {
+        menu.open = false;
+      });
+    });
+
+    // Load the vacancies from jobs.json.
+
+    async function loadJobs() {
+      try {
+        const response = await fetch("./jobs.json");
+
+        if (!response.ok) {
+          throw new Error("Vacancies could not be loaded");
+        }
+
+        const jobs = await response.json();
+
+        if (!Array.isArray(jobs)) {
+          throw new Error("Invalid vacancy list");
+        }
+
+        allJobs = jobs.filter(job =>
+          job &&
+          typeof job.title === "string" &&
+          typeof job.employer === "string" &&
+          typeof job.location === "string" &&
+          Array.isArray(job.days) &&
+          typeof job.start === "string" &&
+          typeof job.finish === "string" &&
+          typeof job.link === "string" &&
+          /^https?:\/\//i.test(job.link) &&
+          job.verified === true
+        );
+
+        showJobs(allJobs);
+
+      } catch (error) {
+        results.textContent =
+          "We couldn't load vacancies just now. Please try again later.";
+      }
     }
 
-    const jobs = await response.json();
+    // Display vacancies safely.
 
-    if (!Array.isArray(jobs)) {
-      throw new Error("Invalid vacancy database");
+    function showJobs(jobs) {
+      results.replaceChildren();
+
+      if (jobs.length === 0) {
+        results.textContent =
+          "There are currently no verified vacancies matching your search. Please check back soon.";
+        return;
+      }
+
+      jobs.forEach(job => {
+        const card = document.createElement("article");
+        card.className = "job";
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "Verified vacancy";
+
+        const title = document.createElement("h3");
+        title.textContent = job.title;
+
+        const employer = document.createElement("p");
+        employer.textContent = "Employer: " + job.employer;
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + job.location;
+
+        const days = document.createElement("p");
+        days.textContent = "Working days: " + job.days.join(", ");
+
+        const hours = document.createElement("p");
+        hours.textContent = "Hours: " + job.start + "–" + job.finish;
+
+        const link = document.createElement("a");
+        link.href = job.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View original vacancy";
+
+        card.append(
+          tag,
+          title,
+          employer,
+          location,
+          days,
+          hours,
+          link
+        );
+
+        results.appendChild(card);
+      });
     }
 
-    allJobs = jobs.filter(job =>
-      job &&
-      typeof job.title === "string" &&
-      typeof job.employer === "string" &&
-      typeof job.location === "string" &&
-      Array.isArray(job.days) &&
-      typeof job.start === "string" &&
-      typeof job.finish === "string" &&
-      typeof job.link === "string" &&
-      /^https?:\/\//i.test(job.link) &&
-      job.verified === true
-    );
+    // Search by location, available days and available hours.
 
-    showJobs(allJobs);
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
 
-  } catch (error) {
-    results.textContent =
-      "We couldn't load vacancies just now. Please try again later.";
-  }
-}
+      const location = document.getElementById("location")
+        .value.trim().toLowerCase();
 
-function showJobs(jobs) {
-  const results = document.getElementById("results");
-  results.replaceChildren();
+      const selectedDays = [
+        ...document.querySelectorAll(".days input:checked")
+      ].map(input => input.value);
 
-  if (jobs.length === 0) {
-    results.textContent =
-      "There are currently no verified vacancies listed. Please check back soon.";
-    return;
-  }
+      const start = document.getElementById("start").value;
+      const finish = document.getElementById("finish").value;
 
-  jobs.forEach(job => {
-    const card = document.createElement("article");
-    card.className = "job";
+      if (selectedDays.length === 0 || !start || !finish) {
+        alert("Please choose the days you are available and your preferred hours.");
+        return;
+      }
 
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = "Verified vacancy";
+      if (finish <= start) {
+        alert("Your latest finish time must be after your earliest start time.");
+        return;
+      }
 
-    const title = document.createElement("h3");
-    title.textContent = job.title;
+      const matches = allJobs.filter(job => {
+        const locationMatches =
+          !location ||
+          job.location.toLowerCase().includes(location);
 
-    const employer = document.createElement("p");
-    employer.textContent = "Employer: " + job.employer;
+        const daysMatch =
+          job.days.length > 0 &&
+          job.days.every(day => selectedDays.includes(day));
 
-    const location = document.createElement("p");
-    location.textContent = "Location: " + job.location;
+        const hoursMatch =
+          job.start >= start &&
+          job.finish <= finish;
 
-    const days = document.createElement("p");
-    days.textContent = "Working days: " + job.days.join(", ");
+        return locationMatches && daysMatch && hoursMatch;
+      });
 
-    const hours = document.createElement("p");
-    hours.textContent = "Hours: " + job.start + "–" + job.finish;
+      showJobs(matches);
 
-    const link = document.createElement("a");
-    link.href = job.link;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "View original vacancy";
+      document.getElementById("jobs").scrollIntoView({
+        behavior: "smooth"
+      });
+    });
 
-    card.append(tag, title, employer, location, days, hours, link);
-    results.appendChild(card);
-  });
-}
+    loadJobs();
+  </script>
 
-function searchJobs() {
-  const location = document.getElementById("location")
-    .value.trim().toLowerCase();
-
-  const days = [...document.querySelectorAll(
-    ".days input:checked"
-  )].map(input => input.value);
-
-  const start = document.getElementById("start").value;
-  const finish = document.getElementById("finish").value;
-
-  if (days.length === 0 || !start || !finish) {
-    alert("Please choose your working days and preferred hours.");
-    return;
-  }
-
-  if (finish <= start) {
-    alert("Your latest finish time must be after your earliest start time.");
-    return;
-  }
-
-  const matches = allJobs.filter(job => {
-    const locationMatches =
-      !location || job.location.toLowerCase().includes(location);
-
-    const daysMatch =
-      job.days.length > 0 &&
-      job.days.every(day => days.includes(day));
-
-    const hoursMatch =
-      job.start >= start &&
-      job.finish <= finish;
-
-    return locationMatches && daysMatch && hoursMatch;
-  });
-
-  showJobs(matches);
-
-  document.getElementById("job-section").scrollIntoView({
-    behavior: "smooth"
-  });
-}
-
-loadJobs();
-</script>
-<div style="text-align:center; padding:25px;">
-  <h2>Are you an employer?</h2>
-  <p>Submit your vacancy to HourScout for free.</p>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLScid4UTCZN1bdpxjWCZcaTd_TlLnH7nlvaUSrA1OaKzO89DNA/viewform" target="_blank">
-    Submit a Job Vacancy
-  </a>
-</div>
 </body>
 </html>
