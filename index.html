@@ -55,6 +55,7 @@ summary{color:var(--navy);font-weight:700;cursor:pointer;padding:4px 0}
 .job-meta{color:var(--muted);font-size:14px;margin:3px 0}
 .job-description{margin:10px 0}
 .match-label{display:inline-block;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:8px;background:#e8f1fc;color:#205b9b}
+.match-label.within{background:#e7f5ec;color:#25643b}
 .match-label.partial{background:#fff3d9;color:#805600}
 .match-label.unknown{background:#f0eefb;color:#57458c}
 .apply-link{display:inline-block;background:var(--navy);color:white;text-decoration:none;padding:9px 14px;border-radius:7px;margin-top:8px;font-weight:600}
@@ -146,7 +147,7 @@ footer a{color:white}
 <div id="advancedRows"></div>
 </details>
 
-<p class="help-text">A full match means the advertised shifts fit within the availability you selected. Jobs with unconfirmed hours will never be labelled as exact matches.</p>
+<p class="help-text">Exact matches have the same days and start and finish times. Other results show whether the advertised shifts fit within, or overlap, your availability. Jobs with unconfirmed hours will be marked separately.</p>
 <button class="primary-button" id="searchButton">Search jobs</button>
 <div id="searchMessage" role="status" aria-live="polite"></div>
 </section>
@@ -179,7 +180,10 @@ footer a{color:white}
 <h2>Frequently Asked Questions</h2>
 <details><summary>Is it free to search for jobs?</summary><p>Yes. Jobseekers can use HourScout to search for listed vacancies free of charge.</p></details>
 <details><summary>Can I choose different hours for different days?</summary><p>Yes. Use Advanced Search in the job search to set a different time window for each day you can work.</p></details>
-<details><summary>What does an exact match mean?</summary><p>An exact match means the advertised working days and shift times fit within the availability you entered. It does not guarantee that you will be offered the job.</p></details>
+<details><summary>What does an exact match mean?</summary><p>An exact match means the advertised working days and start and finish times are exactly the same as the availability you entered for those days. It does not guarantee that you will be offered the job.</p></details>
+<details><summary>What does hours within your availability mean?</summary><p>The entire advertised shift fits inside the days and hours you selected, but the shift times are not an exact match.</p></details>
+<details><summary>What is a possible match?</summary><p>Some of the advertised shift overlaps with your availability, but part of the shift falls outside the hours you selected.</p></details>
+<details><summary>What if a vacancy is on a different day?</summary><p>A vacancy on a day you did not select will not be shown as a match, even if the times are identical.</p></details>
 <details><summary>What if a vacancy does not show exact hours?</summary><p>It may be shown as hours to confirm. It will not be described as an exact match until the working hours have been confirmed.</p></details>
 <details><summary>How do employers submit vacancies?</summary><p>Employers can use the Submit a Vacancy form on this website. Submissions are reviewed before publication.</p></details>
 <details><summary>Does HourScout employ people directly?</summary><p>No. HourScout provides a way to find and explore job vacancies. Applications are made to the employer or through the application link provided.</p></details>
@@ -331,17 +335,48 @@ function compareJob(job,availability){
   const info=getJobSchedule(job);
   const jobDays=Object.keys(info.schedule);
 
+  if(jobDays.length===0)return "unknown";
+
+  // Days matter: a vacancy on a day the candidate did not select cannot match.
+  const matchingDays=jobDays.filter(day=>availability[day]);
+
+  if(matchingDays.length===0)return "none";
+
+  // Unknown hours are never treated as a confirmed match.
   if(info.hasUnknownHours||job.hoursConfirmed!==true)return "unknown";
 
-  let fittingDays=0;
+  let exactDays=0;
+  let containedDays=0;
+  let overlappingDays=0;
+
   for(const day of jobDays){
     const shift=info.schedule[day];
     const available=availability[day];
-    if(shift&&available&&shift.start>=available.start&&shift.finish<=available.finish){
-      fittingDays++;
+
+    if(!shift||!available)continue;
+
+    if(shift.start===available.start&&shift.finish===available.finish){
+      exactDays++;
+      containedDays++;
+    }else if(shift.start>=available.start&&shift.finish<=available.finish){
+      containedDays++;
+    }
+
+    if(shift.start<available.finish&&shift.finish>available.start){
+      overlappingDays++;
     }
   }
-  return fittingDays===jobDays.length?"exact":"partial";
+
+  // Every advertised working day must match exactly.
+  if(exactDays===jobDays.length)return "exact";
+
+  // Every advertised shift must fit inside the selected availability.
+  if(containedDays===jobDays.length)return "within";
+
+  // At least one shift overlaps, but the complete pattern does not fit.
+  if(overlappingDays>0)return "partial";
+
+  return "none";
 }
 
 function formatSchedule(job){
@@ -360,8 +395,13 @@ function safeApplicationLink(link){
 }
 
 function createJobCard(job,type){
-  const labels={exact:"Exact hours match",partial:"Possible match – check the hours",unknown:"Hours to confirm"};
-  const labelClass=type==="exact"?"":type==="partial"?"partial":"unknown";
+  const labels={
+    exact:"Exact hours match",
+    within:"Hours within your availability",
+    partial:"Possible match – check the hours",
+    unknown:"Hours to confirm"
+  };
+  const labelClass=type==="exact"?"":type==="within"?"within":type==="partial"?"partial":"unknown";
   const applicationLink=safeApplicationLink(job.link);
   return `
     <article class="job-card">
@@ -416,18 +456,26 @@ async function searchJobs(){
       return locationMatches&&sectorMatches;
     });
 
-    const grouped={exact:[],partial:[],unknown:[]};
-    filtered.forEach(job=>grouped[compareJob(job,availability)].push(job));
+    const grouped={exact:[],within:[],partial:[],unknown:[]};
 
-    const total=grouped.exact.length+grouped.partial.length+grouped.unknown.length;
+    filtered.forEach(job=>{
+      const match=compareJob(job,availability);
+      if(match!=="none"){
+        grouped[match].push(job);
+      }
+    });
+
+    const total=grouped.exact.length+grouped.within.length+grouped.partial.length+grouped.unknown.length;
+
     if(total===0){
       results.innerHTML=`<div class="content-section"><h2>No matching vacancies found yet</h2><p>Try a different location, job sector or availability pattern. New vacancies may be added as employers submit them.</p></div>`;
     }else{
       results.innerHTML=`<h2>Search results</h2>`+
-        showGroup("Exact matches",grouped.exact,"exact")+
+        showGroup("Exact hours matches",grouped.exact,"exact")+
+        showGroup("Hours within your availability",grouped.within,"within")+
         showGroup("Possible matches",grouped.partial,"partial")+
         showGroup("Hours to confirm",grouped.unknown,"unknown")+
-        `<p class="notice">Search results compare the hours supplied for each vacancy with the availability you entered. Always check the employer's details before applying.</p>`;
+        `<p class="notice">Search results compare the days and hours supplied for each vacancy with the availability you entered. Always check the employer's details before applying.</p>`;
     }
     searchMessage.textContent="";
   }catch(error){
