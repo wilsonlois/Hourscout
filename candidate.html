@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Scout | HourScout</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -11,21 +11,19 @@
 body{margin:0;background:#f4f7fb;color:#172b45;font-family:Arial,sans-serif}
 header{background:white;padding:20px;text-align:center;border-bottom:1px solid #e2e8f0}
 .brand{display:flex;align-items:center;justify-content:center;gap:12px}
-.logo{width:65px;height:65px;flex-shrink:0}
+.logo{width:65px;height:65px}
 .brand h1{margin:0;font-size:29px;color:#123d68}
 .brand p{margin:4px 0 0;color:#54708d;font-size:13px}
 main{max-width:650px;margin:28px auto;padding:0 16px}
 .card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17375e0c}
-h2{margin:0 0 16px;color:#123d68}
-h3{color:#123d68;margin:22px 0 10px}
-p{line-height:1.5}
+h2,h3{color:#123d68}
+h2{margin:0 0 16px}
 label{display:block;font-weight:bold;margin:13px 0 6px}
 input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white}
 button,.button{display:inline-block;border:0;border-radius:9px;background:#1765a8;color:white;padding:13px 18px;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;margin:8px 5px 0 0}
 button.secondary,.button.secondary{background:#e8f0f8;color:#174c7b}
-button:hover,.button:hover{opacity:.9}
-.actions{margin-top:18px}
-.small{font-size:13px;color:#64748b}
+.link{color:#1765a8;text-decoration:underline;cursor:pointer;display:inline-block;margin-top:14px}
+.small{font-size:13px;color:#64748b;line-height:1.5}
 .hidden{display:none!important}
 .status{padding:12px;background:#edf4fb;border-radius:8px;margin:12px 0;line-height:1.5}
 .day{border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin:10px 0}
@@ -33,15 +31,14 @@ button:hover,.button:hover{opacity:.9}
 .times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sectors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sectors label{font-weight:normal;margin:4px 0;display:flex;gap:7px;align-items:center}
-.sectors input{width:auto}
-.profile-line{padding:10px 0;border-bottom:1px solid #edf0f4}
+.sectors input,.day-title input{width:auto}
+.profile-line{padding:10px 0;border-bottom:1px solid #edf0f4;overflow-wrap:anywhere}
 .profile-line strong{display:block;color:#52677e;font-size:13px;margin-bottom:4px}
 footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
 @media(max-width:420px){.sectors{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">
     <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Blue scout silhouette">
@@ -67,11 +64,23 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
     <input id="email" type="email" autocomplete="email" placeholder="Your email address">
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
-    <div class="actions">
+    <div>
       <button onclick="signIn()">Log in</button>
       <button class="secondary" onclick="signUp()">Create account</button>
     </div>
-    <p class="small">If you create an account, check your email for a confirmation message.</p>
+    <a class="link" onclick="forgotPassword()">Forgot your password?</a>
+    <p class="small">New accounts may need email confirmation before logging in.</p>
+  </section>
+
+  <section class="card hidden" id="resetPanel">
+    <h2>Choose a new password</h2>
+    <p>Enter your new password below.</p>
+    <div id="resetMessage" class="status hidden"></div>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+    <label for="confirmPassword">Confirm new password</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter it again">
+    <button onclick="updatePassword()">Save new password</button>
   </section>
 
   <section id="dashboard" class="hidden">
@@ -86,10 +95,8 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
         <div class="profile-line"><strong>Town or postcode</strong><span id="viewLocation">Not added</span></div>
         <div class="profile-line"><strong>Preferred sectors</strong><span id="viewSectors">Not added</span></div>
         <div class="profile-line"><strong>Available days and hours</strong><span id="viewAvailability">Not added</span></div>
-        <div class="actions">
-          <button onclick="showEditor()">Edit my profile</button>
-          <a class="button secondary" href="index.html">Find jobs</a>
-        </div>
+        <button onclick="showEditor()">Edit my profile</button>
+        <a class="button secondary" href="index.html">Find jobs</a>
       </div>
 
       <form id="profileForm" class="hidden" onsubmit="saveProfile(event)">
@@ -118,13 +125,10 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
         </div>
 
         <h3>When can you work?</h3>
-        <p class="small">Choose the days you are available and add your preferred times. Leave a day unticked if you cannot work that day.</p>
+        <p class="small">Choose available days and add your preferred times.</p>
         <div id="availabilityFields"></div>
-
-        <div class="actions">
-          <button type="submit">Save my profile</button>
-          <button type="button" class="secondary" onclick="cancelEditor()">Cancel</button>
-        </div>
+        <button type="submit">Save my profile</button>
+        <button type="button" class="secondary" onclick="cancelEditor()">Cancel</button>
       </form>
     </div>
     <div class="card">
@@ -138,33 +142,14 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
 <footer>My Scout · Part of HourScout · Find work that fits your life.</footer>
 
 <script>
-const SUPABASE_URL = "https://yrrzjuafhfmdsrwbbihr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_YyYYvOCBlVsgm3CCZZ8DEA_6vzbYua1";
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://yrrzjuafhfmdsrwbbihr.supabase.co";
+const SUPABASE_KEY="sb_publishable_YyYYvOCBlVsgm3CCZZ8DEA_6vzbYua1";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+let currentUser=null;
+let savedProfile=null;
+let recoveryMode=false;
 
-const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-let currentUser = null;
-let savedProfile = null;
-
-function makeAvailabilityFields(){
-  document.getElementById("availabilityFields").innerHTML = days.map(day => `
-    <div class="day">
-      <label class="day-title">
-        <input type="checkbox" id="day-${day}" style="width:auto" onchange="toggleDay('${day}')">
-        ${day}
-      </label>
-      <div class="times" id="times-${day}">
-        <div><label for="start-${day}">Start time</label><input id="start-${day}" type="time" disabled></div>
-        <div><label for="finish-${day}">Finish time</label><input id="finish-${day}" type="time" disabled></div>
-      </div>
-    </div>
-  `).join("");
-}
-function toggleDay(day){
-  const enabled = document.getElementById("day-"+day).checked;
-  document.getElementById("start-"+day).disabled = !enabled;
-  document.getElementById("finish-"+day).disabled = !enabled;
-}
 function message(id,text){
   const el=document.getElementById(id);
   el.textContent=text;
@@ -173,17 +158,44 @@ function message(id,text){
 function clearMessage(id){
   document.getElementById(id).classList.add("hidden");
 }
+function showOnly(id){
+  ["authPanel","resetPanel","dashboard"].forEach(panel=>{
+    document.getElementById(panel).classList.toggle("hidden",panel!==id);
+  });
+}
+function makeAvailabilityFields(){
+  document.getElementById("availabilityFields").innerHTML=days.map(day=>`
+    <div class="day">
+      <label class="day-title">
+        <input type="checkbox" id="day-${day}" style="width:auto" onchange="toggleDay('${day}')">
+        ${day}
+      </label>
+      <div class="times">
+        <div><label for="start-${day}">Start time</label><input id="start-${day}" type="time" disabled></div>
+        <div><label for="finish-${day}">Finish time</label><input id="finish-${day}" type="time" disabled></div>
+      </div>
+    </div>
+  `).join("");
+}
+function toggleDay(day){
+  const enabled=document.getElementById("day-"+day).checked;
+  document.getElementById("start-"+day).disabled=!enabled;
+  document.getElementById("finish-"+day).disabled=!enabled;
+}
 async function signUp(){
   clearMessage("authMessage");
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
-  if(!email||password.length<6){message("authMessage","Please enter a valid email and a password of at least 6 characters.");return;}
+  if(!email||password.length<6){
+    message("authMessage","Enter a valid email and a password of at least 6 characters.");
+    return;
+  }
   const {error}=await client.auth.signUp({
     email,password,
     options:{emailRedirectTo:window.location.origin+window.location.pathname}
   });
   if(error){message("authMessage",error.message);return;}
-  message("authMessage","Your account request has been received. Please check your email to confirm your account, then log in.");
+  message("authMessage","Please check your email to confirm your account, then log in.");
 }
 async function signIn(){
   clearMessage("authMessage");
@@ -193,16 +205,49 @@ async function signIn(){
   if(error){message("authMessage",error.message);return;}
   await loadDashboard(data.user);
 }
+async function forgotPassword(){
+  clearMessage("authMessage");
+  const email=document.getElementById("email").value.trim();
+  if(!email){
+    message("authMessage","Please enter your email address first.");
+    return;
+  }
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname
+  });
+  if(error){message("authMessage",error.message);return;}
+  message("authMessage","If an account exists for that email, a password reset link will be sent. Please check your inbox.");
+}
+async function updatePassword(){
+  clearMessage("resetMessage");
+  const password=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+  if(password.length<6){
+    message("resetMessage","Your password must be at least 6 characters.");
+    return;
+  }
+  if(password!==confirm){
+    message("resetMessage","The passwords do not match.");
+    return;
+  }
+  const {error}=await client.auth.updateUser({password});
+  if(error){message("resetMessage",error.message);return;}
+  recoveryMode=false;
+  message("resetMessage","Your password has been changed. You can now log in with your new password.");
+  document.getElementById("email").value="";
+  document.getElementById("password").value="";
+  showOnly("authPanel");
+  message("authMessage","Your password has been updated. Please log in with your new password.");
+}
 async function signOut(){
   await client.auth.signOut();
   currentUser=null;
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("authPanel").classList.remove("hidden");
+  showOnly("authPanel");
 }
 async function loadDashboard(user){
+  if(recoveryMode)return;
   currentUser=user;
-  document.getElementById("authPanel").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
+  showOnly("dashboard");
   document.getElementById("viewEmail").textContent=user.email||"";
   const {data,error}=await client.from("candidate_profiles").select("*").eq("id",user.id).maybeSingle();
   if(error){message("profileMessage","We couldn't load your profile: "+error.message);return;}
@@ -267,9 +312,7 @@ async function saveProfile(event){
     full_name:document.getElementById("fullName").value.trim(),
     phone:document.getElementById("phone").value.trim(),
     location:document.getElementById("location").value.trim(),
-    sectors,
-    available_days,
-    availability
+    sectors,available_days,availability
   };
   const {error}=await client.from("candidate_profiles").upsert(profile,{onConflict:"id"});
   if(error){message("profileMessage","Couldn't save your profile: "+error.message);return;}
@@ -281,11 +324,19 @@ async function saveProfile(event){
 }
 makeAvailabilityFields();
 
-client.auth.getSession().then(({data})=>{
-  if(data.session)loadDashboard(data.session.user);
-});
 client.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN"&&session)loadDashboard(session.user);
+  if(event==="PASSWORD_RECOVERY"){
+    recoveryMode=true;
+    showOnly("resetPanel");
+  }else if(event==="SIGNED_IN"&&session&&!recoveryMode){
+    loadDashboard(session.user);
+  }else if(event==="SIGNED_OUT"){
+    currentUser=null;
+    showOnly("authPanel");
+  }
+});
+client.auth.getSession().then(({data})=>{
+  if(data.session&&!recoveryMode)loadDashboard(data.session.user);
 });
 </script>
 </body>
