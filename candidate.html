@@ -3,275 +3,290 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HourScout Candidate Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Scout | HourScout</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f7fb;color:#17243b;font-family:Arial,sans-serif}
-header{background:#102b50;color:white;padding:20px;text-align:center}
-header a{color:white;text-decoration:none;font-weight:bold}
-main{max-width:650px;margin:25px auto;padding:20px}
-.card{background:white;padding:24px;border-radius:14px;box-shadow:0 3px 15px #00000010}
-h1,h2{margin-top:0}
+body{margin:0;background:#f4f7fb;color:#172b45;font-family:Arial,sans-serif}
+header{background:white;padding:20px;text-align:center;border-bottom:1px solid #e2e8f0}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.logo{width:65px;height:65px;flex-shrink:0}
+.brand h1{margin:0;font-size:29px;color:#123d68}
+.brand p{margin:4px 0 0;color:#54708d;font-size:13px}
+main{max-width:650px;margin:28px auto;padding:0 16px}
+.card{background:white;border-radius:15px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #17375e0c}
+h2{margin:0 0 16px;color:#123d68}
+h3{color:#123d68;margin:22px 0 10px}
 p{line-height:1.5}
-input,button{font:inherit}
-input[type=email],input[type=password],input[type=text],input[type=tel],input[type=time]{
-width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccd5e1;border-radius:7px
-}
-button{background:#1769c2;color:white;border:0;border-radius:7px;padding:13px 18px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
-button.secondary{background:#e8eef6;color:#17385f}
-button:disabled{opacity:.5}
-label{display:block;margin:12px 0 5px;font-weight:bold}
-.choice{display:inline-flex;align-items:center;gap:6px;margin:7px 12px 7px 0;font-weight:normal}
-.day{border-top:1px solid #e2e7ee;padding:12px 0}
-.day label{display:inline-flex;align-items:center;gap:8px}
-.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.small{font-size:13px;color:#59677a}
-#message{padding:12px;border-radius:7px;margin:12px 0;display:none;background:#eaf3ff}
-#account,#profile{display:none}
-a{color:#1769c2}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;background:white}
+button,.button{display:inline-block;border:0;border-radius:9px;background:#1765a8;color:white;padding:13px 18px;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;margin:8px 5px 0 0}
+button.secondary,.button.secondary{background:#e8f0f8;color:#174c7b}
+button:hover,.button:hover{opacity:.9}
+.actions{margin-top:18px}
+.small{font-size:13px;color:#64748b}
+.hidden{display:none!important}
+.status{padding:12px;background:#edf4fb;border-radius:8px;margin:12px 0;line-height:1.5}
+.day{border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin:10px 0}
+.day-title{font-weight:bold;margin-bottom:8px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sectors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sectors label{font-weight:normal;margin:4px 0;display:flex;gap:7px;align-items:center}
+.sectors input{width:auto}
+.profile-line{padding:10px 0;border-bottom:1px solid #edf0f4}
+.profile-line strong{display:block;color:#52677e;font-size:13px;margin-bottom:4px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+@media(max-width:420px){.sectors{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <header>
-<a href="index.html">← HourScout</a>
-<h2>Candidate Account</h2>
-<p>Find work that fits your life.</p>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Blue scout silhouette">
+      <circle cx="50" cy="50" r="48" fill="#EAF2FA"/>
+      <path d="M25 39 L75 39 L69 30 L58 26 L42 26 L31 30 Z" fill="#1765A8"/>
+      <path d="M20 41 Q50 34 80 41 L77 46 Q50 41 23 46 Z" fill="#124C80"/>
+      <path d="M34 75 Q35 58 43 52 Q50 48 57 52 Q65 58 66 75 Q50 84 34 75Z" fill="#1765A8"/>
+      <path d="M39 53 Q50 47 61 53 L57 62 Q50 67 43 62Z" fill="#124C80"/>
+    </svg>
+    <div>
+      <h1>My Scout</h1>
+      <p>Your personal HourScout profile</p>
+    </div>
+  </div>
 </header>
 
 <main>
-<section class="card">
-<div id="auth">
-<h1>Welcome to HourScout</h1>
-<p>Create an account or log in to save your working preferences.</p>
+  <section class="card" id="authPanel">
+    <h2>Welcome to My Scout</h2>
+    <p>Log in to see your saved profile, or create a free account.</p>
+    <div id="authMessage" class="status hidden"></div>
+    <label for="email">Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="Your email address">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+    <div class="actions">
+      <button onclick="signIn()">Log in</button>
+      <button class="secondary" onclick="signUp()">Create account</button>
+    </div>
+    <p class="small">If you create an account, check your email for a confirmation message.</p>
+  </section>
 
-<label for="email">Email address</label>
-<input id="email" type="email" autocomplete="email" required>
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2>Welcome to My Scout</h2>
+      <p>Your details and working preferences are saved here.</p>
+      <div id="profileMessage" class="status hidden"></div>
+      <div id="profileView">
+        <div class="profile-line"><strong>Full name</strong><span id="viewName">Not added yet</span></div>
+        <div class="profile-line"><strong>Email</strong><span id="viewEmail"></span></div>
+        <div class="profile-line"><strong>Phone</strong><span id="viewPhone">Not added</span></div>
+        <div class="profile-line"><strong>Town or postcode</strong><span id="viewLocation">Not added</span></div>
+        <div class="profile-line"><strong>Preferred sectors</strong><span id="viewSectors">Not added</span></div>
+        <div class="profile-line"><strong>Available days and hours</strong><span id="viewAvailability">Not added</span></div>
+        <div class="actions">
+          <button onclick="showEditor()">Edit my profile</button>
+          <a class="button secondary" href="index.html">Find jobs</a>
+        </div>
+      </div>
 
-<label for="password">Password</label>
-<input id="password" type="password" autocomplete="current-password" minlength="6" required>
+      <form id="profileForm" class="hidden" onsubmit="saveProfile(event)">
+        <h3>Edit your details</h3>
+        <label for="fullName">Full name</label>
+        <input id="fullName" type="text" placeholder="Your full name">
+        <label for="phone">Phone number (optional)</label>
+        <input id="phone" type="tel" placeholder="Your phone number">
+        <label for="location">Town or postcode</label>
+        <input id="location" type="text" placeholder="Where are you looking for work?">
 
-<button id="register">Create account</button>
-<button id="login" class="secondary">Log in</button>
-<div id="message" role="status"></div>
-<p class="small">You will need to confirm your email address if you create a new account.</p>
-</div>
+        <h3>Preferred sectors</h3>
+        <div class="sectors" id="sectorChoices">
+          <label><input type="checkbox" value="Healthcare"> Healthcare</label>
+          <label><input type="checkbox" value="Manufacturing"> Manufacturing</label>
+          <label><input type="checkbox" value="Office & Administration"> Office & Administration</label>
+          <label><input type="checkbox" value="Retail"> Retail</label>
+          <label><input type="checkbox" value="Education & Childcare"> Education & Childcare</label>
+          <label><input type="checkbox" value="Hospitality"> Hospitality</label>
+          <label><input type="checkbox" value="Cleaning"> Cleaning</label>
+          <label><input type="checkbox" value="Warehouse & Logistics"> Warehouse & Logistics</label>
+          <label><input type="checkbox" value="Customer Service"> Customer Service</label>
+          <label><input type="checkbox" value="Driving & Transport"> Driving & Transport</label>
+          <label><input type="checkbox" value="Construction"> Construction</label>
+          <label><input type="checkbox" value="Other"> Other</label>
+        </div>
 
-<div id="account">
-<h1>Your HourScout account</h1>
-<p id="signedIn"></p>
-<button id="logout" class="secondary">Log out</button>
-</div>
+        <h3>When can you work?</h3>
+        <p class="small">Choose the days you are available and add your preferred times. Leave a day unticked if you cannot work that day.</p>
+        <div id="availabilityFields"></div>
 
-<div id="profile">
-<h2>Your candidate profile</h2>
-<p>Save your preferences so HourScout can match you with suitable vacancies.</p>
-
-<label for="fullName">Full name</label>
-<input id="fullName" type="text" autocomplete="name">
-
-<label for="phone">Phone number (optional)</label>
-<input id="phone" type="tel" autocomplete="tel">
-
-<label for="location">Town or postcode</label>
-<input id="location" type="text" autocomplete="postal-code">
-
-<label>Which sectors interest you?</label>
-<div id="sectors">
-<label class="choice"><input type="checkbox" value="Healthcare"> Healthcare</label>
-<label class="choice"><input type="checkbox" value="Manufacturing"> Manufacturing</label>
-<label class="choice"><input type="checkbox" value="Office & Administration"> Office & Administration</label>
-<label class="choice"><input type="checkbox" value="Retail"> Retail</label>
-<label class="choice"><input type="checkbox" value="Education & Childcare"> Education & Childcare</label>
-<label class="choice"><input type="checkbox" value="Hospitality"> Hospitality</label>
-<label class="choice"><input type="checkbox" value="Cleaning"> Cleaning</label>
-<label class="choice"><input type="checkbox" value="Warehouse & Logistics"> Warehouse & Logistics</label>
-<label class="choice"><input type="checkbox" value="Customer Service"> Customer Service</label>
-<label class="choice"><input type="checkbox" value="Driving & Transport"> Driving & Transport</label>
-<label class="choice"><input type="checkbox" value="Construction"> Construction</label>
-<label class="choice"><input type="checkbox" value="Other"> Other</label>
-</div>
-
-<label>Which days can you work, and what hours suit you?</label>
-<p class="small">Tick each day you can work. Add times if you know them. Leave times blank if they are flexible or not applicable.</p>
-<div id="days"></div>
-
-<button id="save">Save my profile</button>
-<div id="profileMessage" role="status"></div>
-</div>
-</section>
-<p class="small">Your profile is private. HourScout should only share your details with an employer when you have agreed.</p>
+        <div class="actions">
+          <button type="submit">Save my profile</button>
+          <button type="button" class="secondary" onclick="cancelEditor()">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Your HourScout account</h3>
+      <p class="small">You can return to My Scout whenever you want to update your details.</p>
+      <button class="secondary" onclick="signOut()">Log out</button>
+    </div>
+  </section>
 </main>
+
+<footer>My Scout · Part of HourScout · Find work that fits your life.</footer>
 
 <script>
 const SUPABASE_URL = "https://yrrzjuafhfmdsrwbbihr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YyYYvOCBlVsgm3CCZZ8DEA_6vzbYua1";
-
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const daysContainer = document.getElementById("days");
+let currentUser = null;
+let savedProfile = null;
 
-days.forEach(day => {
-  const item = document.createElement("div");
-  item.className = "day";
-  item.innerHTML = `
-    <label><input type="checkbox" class="day-check" value="${day}"> ${day}</label>
-    <div class="times">
-      <div><span class="small">Available from</span><input type="time" id="${day}-start"></div>
-      <div><span class="small">Available until</span><input type="time" id="${day}-finish"></div>
-    </div>`;
-  daysContainer.appendChild(item);
-});
-
-function showMessage(text){
-  const box = document.getElementById("message");
-  box.textContent = text;
-  box.style.display = "block";
+function makeAvailabilityFields(){
+  document.getElementById("availabilityFields").innerHTML = days.map(day => `
+    <div class="day">
+      <label class="day-title">
+        <input type="checkbox" id="day-${day}" style="width:auto" onchange="toggleDay('${day}')">
+        ${day}
+      </label>
+      <div class="times" id="times-${day}">
+        <div><label for="start-${day}">Start time</label><input id="start-${day}" type="time" disabled></div>
+        <div><label for="finish-${day}">Finish time</label><input id="finish-${day}" type="time" disabled></div>
+      </div>
+    </div>
+  `).join("");
 }
-
-function showProfileMessage(text){
-  document.getElementById("profileMessage").textContent = text;
+function toggleDay(day){
+  const enabled = document.getElementById("day-"+day).checked;
+  document.getElementById("start-"+day).disabled = !enabled;
+  document.getElementById("finish-"+day).disabled = !enabled;
 }
-
-function selectedValues(selector){
-  return [...document.querySelectorAll(selector + ":checked")].map(el => el.value);
+function message(id,text){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.classList.remove("hidden");
 }
-
-async function refreshAccount(){
-  const {data:{session}} = await client.auth.getSession();
-
-  document.getElementById("auth").style.display = session ? "none" : "block";
-  document.getElementById("account").style.display = session ? "block" : "none";
-  document.getElementById("profile").style.display = session ? "block" : "none";
-
-  if(session){
-    document.getElementById("signedIn").textContent = "Signed in as " + session.user.email;
-    await loadProfile(session.user.id);
-  }
+function clearMessage(id){
+  document.getElementById(id).classList.add("hidden");
 }
-
-async function loadProfile(userId){
-  const {data,error} = await client
-    .from("candidate_profiles")
-    .select("*")
-    .eq("id",userId)
-    .maybeSingle();
-
-  if(error){
-    showProfileMessage("We couldn't load your profile. Please try again.");
-    return;
-  }
-
-  if(!data) return;
-
-  document.getElementById("fullName").value = data.full_name || "";
-  document.getElementById("phone").value = data.phone || "";
-  document.getElementById("location").value = data.location || "";
-
-  document.querySelectorAll('#sectors input').forEach(box => {
-    box.checked = (data.sectors || []).includes(box.value);
-  });
-
-  document.querySelectorAll(".day-check").forEach(box => {
-    box.checked = (data.available_days || []).includes(box.value);
-  });
-
-  const availability = data.availability || {};
-  days.forEach(day => {
-    document.getElementById(day+"-start").value = availability[day]?.start || "";
-    document.getElementById(day+"-finish").value = availability[day]?.finish || "";
-  });
-}
-
-document.getElementById("register").addEventListener("click",async()=>{
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || password.length < 6){
-    showMessage("Enter a valid email and a password of at least 6 characters.");
-    return;
-  }
-
-  const {data,error} = await client.auth.signUp({
+async function signUp(){
+  clearMessage("authMessage");
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||password.length<6){message("authMessage","Please enter a valid email and a password of at least 6 characters.");return;}
+  const {error}=await client.auth.signUp({
     email,password,
-    options:{
-      emailRedirectTo: window.location.origin + window.location.pathname
-    }
+    options:{emailRedirectTo:window.location.origin+window.location.pathname}
   });
-
-  if(error){showMessage(error.message);return;}
-
-  if(data.session){
-    showMessage("Your account has been created.");
-    await refreshAccount();
-  }else{
-    showMessage("Please check your email and tap the confirmation link. Then return here and log in.");
-  }
-});
-
-document.getElementById("login").addEventListener("click",async()=>{
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  const {error} = await client.auth.signInWithPassword({email,password});
-
-  if(error){showMessage(error.message);return;}
-
-  showMessage("You are logged in.");
-  await refreshAccount();
-});
-
-document.getElementById("logout").addEventListener("click",async()=>{
+  if(error){message("authMessage",error.message);return;}
+  message("authMessage","Your account request has been received. Please check your email to confirm your account, then log in.");
+}
+async function signIn(){
+  clearMessage("authMessage");
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){message("authMessage",error.message);return;}
+  await loadDashboard(data.user);
+}
+async function signOut(){
   await client.auth.signOut();
-  window.location.reload();
-});
-
-document.getElementById("save").addEventListener("click",async()=>{
-  const {data:{user}} = await client.auth.getUser();
-
-  if(!user){
-    showProfileMessage("Please log in again.");
-    return;
-  }
-
-  const availability = {};
-  days.forEach(day => {
-    availability[day] = {
-      start: document.getElementById(day+"-start").value,
-      finish: document.getElementById(day+"-finish").value
-    };
+  currentUser=null;
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("authPanel").classList.remove("hidden");
+}
+async function loadDashboard(user){
+  currentUser=user;
+  document.getElementById("authPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("viewEmail").textContent=user.email||"";
+  const {data,error}=await client.from("candidate_profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error){message("profileMessage","We couldn't load your profile: "+error.message);return;}
+  savedProfile=data||{};
+  displayProfile(savedProfile);
+  fillEditor(savedProfile);
+}
+function displayProfile(profile){
+  document.getElementById("viewName").textContent=profile.full_name||"Not added yet";
+  document.getElementById("viewPhone").textContent=profile.phone||"Not added";
+  document.getElementById("viewLocation").textContent=profile.location||"Not added";
+  document.getElementById("viewSectors").textContent=(profile.sectors||[]).join(", ")||"Not added";
+  const availability=profile.availability||{};
+  const lines=days.filter(day=>(profile.available_days||[]).includes(day)).map(day=>{
+    const hours=availability[day]||{};
+    return day+": "+(hours.start||"Time to confirm")+" – "+(hours.finish||"Time to confirm");
   });
-
-  const profile = {
-    id:user.id,
+  document.getElementById("viewAvailability").textContent=lines.join(" · ")||"No days added yet";
+}
+function fillEditor(profile){
+  document.getElementById("fullName").value=profile.full_name||"";
+  document.getElementById("phone").value=profile.phone||"";
+  document.getElementById("location").value=profile.location||"";
+  const sectors=profile.sectors||[];
+  document.querySelectorAll("#sectorChoices input").forEach(box=>box.checked=sectors.includes(box.value));
+  const availability=profile.availability||{};
+  const availableDays=profile.available_days||[];
+  days.forEach(day=>{
+    const enabled=availableDays.includes(day);
+    document.getElementById("day-"+day).checked=enabled;
+    document.getElementById("start-"+day).value=availability[day]?.start||"";
+    document.getElementById("finish-"+day).value=availability[day]?.finish||"";
+    toggleDay(day);
+  });
+}
+function showEditor(){
+  document.getElementById("profileView").classList.add("hidden");
+  document.getElementById("profileForm").classList.remove("hidden");
+}
+function cancelEditor(){
+  fillEditor(savedProfile||{});
+  document.getElementById("profileForm").classList.add("hidden");
+  document.getElementById("profileView").classList.remove("hidden");
+}
+async function saveProfile(event){
+  event.preventDefault();
+  clearMessage("profileMessage");
+  const sectors=[...document.querySelectorAll("#sectorChoices input:checked")].map(box=>box.value);
+  const available_days=[];
+  const availability={};
+  for(const day of days){
+    if(document.getElementById("day-"+day).checked){
+      available_days.push(day);
+      availability[day]={
+        start:document.getElementById("start-"+day).value,
+        finish:document.getElementById("finish-"+day).value
+      };
+    }
+  }
+  const profile={
+    id:currentUser.id,
     full_name:document.getElementById("fullName").value.trim(),
     phone:document.getElementById("phone").value.trim(),
     location:document.getElementById("location").value.trim(),
-    sectors:selectedValues("#sectors input"),
-    available_days:selectedValues(".day-check"),
-    availability:availability
+    sectors,
+    available_days,
+    availability
   };
+  const {error}=await client.from("candidate_profiles").upsert(profile,{onConflict:"id"});
+  if(error){message("profileMessage","Couldn't save your profile: "+error.message);return;}
+  savedProfile=profile;
+  displayProfile(profile);
+  document.getElementById("profileForm").classList.add("hidden");
+  document.getElementById("profileView").classList.remove("hidden");
+  message("profileMessage","Your profile has been saved.");
+}
+makeAvailabilityFields();
 
-  const {error} = await client
-    .from("candidate_profiles")
-    .upsert(profile,{onConflict:"id"});
-
-  if(error){
-    showProfileMessage("We couldn't save your profile: " + error.message);
-    return;
-  }
-
-  showProfileMessage("Your profile has been saved successfully.");
+client.auth.getSession().then(({data})=>{
+  if(data.session)loadDashboard(data.session.user);
 });
-
-client.auth.onAuthStateChange(() => {
-  setTimeout(refreshAccount,0);
+client.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN"&&session)loadDashboard(session.user);
 });
-
-refreshAccount();
 </script>
 </body>
 </html>
