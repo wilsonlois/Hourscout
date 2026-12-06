@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HourScout Candidate Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#17243b;font-family:Arial,sans-serif}
+header{background:#102b50;color:white;padding:20px;text-align:center}
+header a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:650px;margin:25px auto;padding:20px}
+.card{background:white;padding:24px;border-radius:14px;box-shadow:0 3px 15px #00000010}
+h1,h2{margin-top:0}
+p{line-height:1.5}
+input,button{font:inherit}
+input[type=email],input[type=password],input[type=text],input[type=tel],input[type=time]{
+width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccd5e1;border-radius:7px
+}
+button{background:#1769c2;color:white;border:0;border-radius:7px;padding:13px 18px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
+button.secondary{background:#e8eef6;color:#17385f}
+button:disabled{opacity:.5}
+label{display:block;margin:12px 0 5px;font-weight:bold}
+.choice{display:inline-flex;align-items:center;gap:6px;margin:7px 12px 7px 0;font-weight:normal}
+.day{border-top:1px solid #e2e7ee;padding:12px 0}
+.day label{display:inline-flex;align-items:center;gap:8px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.small{font-size:13px;color:#59677a}
+#message{padding:12px;border-radius:7px;margin:12px 0;display:none;background:#eaf3ff}
+#account,#profile{display:none}
+a{color:#1769c2}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html">← HourScout</a>
+<h2>Candidate Account</h2>
+<p>Find work that fits your life.</p>
+</header>
+
+<main>
+<section class="card">
+<div id="auth">
+<h1>Welcome to HourScout</h1>
+<p>Create an account or log in to save your working preferences.</p>
+
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required>
+
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" minlength="6" required>
+
+<button id="register">Create account</button>
+<button id="login" class="secondary">Log in</button>
+<div id="message" role="status"></div>
+<p class="small">You will need to confirm your email address if you create a new account.</p>
+</div>
+
+<div id="account">
+<h1>Your HourScout account</h1>
+<p id="signedIn"></p>
+<button id="logout" class="secondary">Log out</button>
+</div>
+
+<div id="profile">
+<h2>Your candidate profile</h2>
+<p>Save your preferences so HourScout can match you with suitable vacancies.</p>
+
+<label for="fullName">Full name</label>
+<input id="fullName" type="text" autocomplete="name">
+
+<label for="phone">Phone number (optional)</label>
+<input id="phone" type="tel" autocomplete="tel">
+
+<label for="location">Town or postcode</label>
+<input id="location" type="text" autocomplete="postal-code">
+
+<label>Which sectors interest you?</label>
+<div id="sectors">
+<label class="choice"><input type="checkbox" value="Healthcare"> Healthcare</label>
+<label class="choice"><input type="checkbox" value="Manufacturing"> Manufacturing</label>
+<label class="choice"><input type="checkbox" value="Office & Administration"> Office & Administration</label>
+<label class="choice"><input type="checkbox" value="Retail"> Retail</label>
+<label class="choice"><input type="checkbox" value="Education & Childcare"> Education & Childcare</label>
+<label class="choice"><input type="checkbox" value="Hospitality"> Hospitality</label>
+<label class="choice"><input type="checkbox" value="Cleaning"> Cleaning</label>
+<label class="choice"><input type="checkbox" value="Warehouse & Logistics"> Warehouse & Logistics</label>
+<label class="choice"><input type="checkbox" value="Customer Service"> Customer Service</label>
+<label class="choice"><input type="checkbox" value="Driving & Transport"> Driving & Transport</label>
+<label class="choice"><input type="checkbox" value="Construction"> Construction</label>
+<label class="choice"><input type="checkbox" value="Other"> Other</label>
+</div>
+
+<label>Which days can you work, and what hours suit you?</label>
+<p class="small">Tick each day you can work. Add times if you know them. Leave times blank if they are flexible or not applicable.</p>
+<div id="days"></div>
+
+<button id="save">Save my profile</button>
+<div id="profileMessage" role="status"></div>
+</div>
+</section>
+<p class="small">Your profile is private. HourScout should only share your details with an employer when you have agreed.</p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://yrrzjuafhfmdsrwbbihr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YyYYvOCBlVsgm3CCZZ8DEA_6vzbYua1";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const daysContainer = document.getElementById("days");
+
+days.forEach(day => {
+  const item = document.createElement("div");
+  item.className = "day";
+  item.innerHTML = `
+    <label><input type="checkbox" class="day-check" value="${day}"> ${day}</label>
+    <div class="times">
+      <div><span class="small">Available from</span><input type="time" id="${day}-start"></div>
+      <div><span class="small">Available until</span><input type="time" id="${day}-finish"></div>
+    </div>`;
+  daysContainer.appendChild(item);
+});
+
+function showMessage(text){
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.style.display = "block";
+}
+
+function showProfileMessage(text){
+  document.getElementById("profileMessage").textContent = text;
+}
+
+function selectedValues(selector){
+  return [...document.querySelectorAll(selector + ":checked")].map(el => el.value);
+}
+
+async function refreshAccount(){
+  const {data:{session}} = await client.auth.getSession();
+
+  document.getElementById("auth").style.display = session ? "none" : "block";
+  document.getElementById("account").style.display = session ? "block" : "none";
+  document.getElementById("profile").style.display = session ? "block" : "none";
+
+  if(session){
+    document.getElementById("signedIn").textContent = "Signed in as " + session.user.email;
+    await loadProfile(session.user.id);
+  }
+}
+
+async function loadProfile(userId){
+  const {data,error} = await client
+    .from("candidate_profiles")
+    .select("*")
+    .eq("id",userId)
+    .maybeSingle();
+
+  if(error){
+    showProfileMessage("We couldn't load your profile. Please try again.");
+    return;
+  }
+
+  if(!data) return;
+
+  document.getElementById("fullName").value = data.full_name || "";
+  document.getElementById("phone").value = data.phone || "";
+  document.getElementById("location").value = data.location || "";
+
+  document.querySelectorAll('#sectors input').forEach(box => {
+    box.checked = (data.sectors || []).includes(box.value);
+  });
+
+  document.querySelectorAll(".day-check").forEach(box => {
+    box.checked = (data.available_days || []).includes(box.value);
+  });
+
+  const availability = data.availability || {};
+  days.forEach(day => {
+    document.getElementById(day+"-start").value = availability[day]?.start || "";
+    document.getElementById(day+"-finish").value = availability[day]?.finish || "";
+  });
+}
+
+document.getElementById("register").addEventListener("click",async()=>{
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || password.length < 6){
+    showMessage("Enter a valid email and a password of at least 6 characters.");
+    return;
+  }
+
+  const {data,error} = await client.auth.signUp({
+    email,password,
+    options:{
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+
+  if(error){showMessage(error.message);return;}
+
+  if(data.session){
+    showMessage("Your account has been created.");
+    await refreshAccount();
+  }else{
+    showMessage("Please check your email and tap the confirmation link. Then return here and log in.");
+  }
+});
+
+document.getElementById("login").addEventListener("click",async()=>{
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {error} = await client.auth.signInWithPassword({email,password});
+
+  if(error){showMessage(error.message);return;}
+
+  showMessage("You are logged in.");
+  await refreshAccount();
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  await client.auth.signOut();
+  window.location.reload();
+});
+
+document.getElementById("save").addEventListener("click",async()=>{
+  const {data:{user}} = await client.auth.getUser();
+
+  if(!user){
+    showProfileMessage("Please log in again.");
+    return;
+  }
+
+  const availability = {};
+  days.forEach(day => {
+    availability[day] = {
+      start: document.getElementById(day+"-start").value,
+      finish: document.getElementById(day+"-finish").value
+    };
+  });
+
+  const profile = {
+    id:user.id,
+    full_name:document.getElementById("fullName").value.trim(),
+    phone:document.getElementById("phone").value.trim(),
+    location:document.getElementById("location").value.trim(),
+    sectors:selectedValues("#sectors input"),
+    available_days:selectedValues(".day-check"),
+    availability:availability
+  };
+
+  const {error} = await client
+    .from("candidate_profiles")
+    .upsert(profile,{onConflict:"id"});
+
+  if(error){
+    showProfileMessage("We couldn't save your profile: " + error.message);
+    return;
+  }
+
+  showProfileMessage("Your profile has been saved successfully.");
+});
+
+client.auth.onAuthStateChange(() => {
+  setTimeout(refreshAccount,0);
+});
+
+refreshAccount();
+</script>
+</body>
+</html>
