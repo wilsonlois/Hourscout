@@ -449,20 +449,62 @@ function normalMode(s){
   return "";
 }
 async function matchJob(job,profile,candidatePoint){
+
+  // Check working days and hours first.
+  const hours=compareHours(job,profile);
+
+  // Wrong days or no overlap means no match.
+  if(hours==="none")return {type:"none"};
+
   const mode=normalMode(workMode(job));
   const prefs=profile.work_preferences||["Any"];
-  if(!mode)return {type:"unknown",reason:"Work location to confirm"};
-  if(!prefs.includes("Any")&&!prefs.includes(mode))return {type:"none"};
-  let distance=null;
-  if(mode!=="Remote"){
-    const jobPC=job.postcode||job.postal_code||"";
-    if(!jobPC)return {type:"unknown",reason:"Workplace postcode to confirm"};
-    if(Number(profile.radius_miles)!==0){
-      if(!profile.postcode||!candidatePoint)return {type:"unknown",reason:"Your postcode needed for distance"};
-      const jobPoint=await getPostcodePoint(jobPC);
-      if(!jobPoint)return {type:"unknown",reason:"Workplace postcode could not be checked"};
-      distance=distanceMiles(candidatePoint,jobPoint);
-      if(distance>Number(profile.radius_miles||10))return {type:"none"};
+
+  // Check work location preference.
+  if(!mode){
+    return {type:hours,reason:"Work location to confirm"};
+  }
+
+  if(!prefs.includes("Any")&&!prefs.includes(mode)){
+    return {type:"none"};
+  }
+
+  // Remote jobs do not need a travel distance.
+  if(mode==="Remote"){
+    return {type:hours,reason:"Remote"};
+  }
+
+  const jobPC=job.postcode||job.postal_code||"";
+
+  // Use postcode for accurate distance where available.
+  if(jobPC&&profile.postcode&&Number(profile.radius_miles)!==0){
+    const jobPoint=await getPostcodePoint(jobPC);
+
+    if(!candidatePoint||!jobPoint){
+      return {type:hours,reason:"Location to confirm"};
+    }
+
+    const distance=distanceMiles(candidatePoint,jobPoint);
+
+    if(distance>Number(profile.radius_miles||10)){
+      return {type:"none"};
+    }
+
+    return {
+      type:hours,
+      reason:distance.toFixed(1)+" miles away"
+    };
+  }
+
+  // Without postcodes, compare the town names.
+  const candidateTown=String(profile.location||"").trim().toLowerCase();
+  const jobTown=String(job.location||"").trim().toLowerCase();
+
+  if(candidateTown&&jobTown&&candidateTown===jobTown){
+    return {type:hours,reason:"Town matches; exact distance not confirmed"};
+  }
+
+  return {type:hours,reason:"Location to confirm"};
+}
     }
   }
   const hours=compareHours(job,profile);
