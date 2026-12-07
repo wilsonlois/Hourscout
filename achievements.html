@@ -28,7 +28,7 @@ hired:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12
 };
 function badge(b){return '<article class="badge '+(b.earned?'earned':'')+'"><div class="symbol"><svg viewBox="0 0 24 24">'+icons[b.icon]+'</svg></div><div><h3>'+b.name+'</h3><p>'+b.description+'</p><div class="badge-status">'+(b.earned?'✓ Earned'+(b.date?' · '+new Date(b.date).toLocaleDateString('en-GB'):''):'Not earned yet'+(b.hint?' · '+b.hint:''))+'</div></div></article>'}
 function render(id,items){document.getElementById(id).innerHTML=items.map(badge).join('')}
-function dayKey(){return new Date().toISOString().slice(0,10)}
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 async function start(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){document.getElementById('message').style.display='block';document.getElementById('message').textContent='Please log in to MyScout first, then open this page again.';document.getElementById('progress').textContent='Your achievements are private to your account.';return}
