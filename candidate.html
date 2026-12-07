@@ -405,7 +405,7 @@ function splitCandidateLocation(value){
 }
 function displayProfile(p){
   const place=splitCandidateLocation(p.location||"");
-  document.getElementById("welcomeTitle").textContent=p.full_name?"Welcome, "+p.full_name:"Welcome to My Scout";
+  document.getElementById("welcomeTitle").textContent=p.full_name?"Welcome, "+p.full_name:"Welcome to MyScout";
   document.getElementById("viewName").textContent=p.full_name||"Not added";
   document.getElementById("viewEmail").textContent=currentUser.email||"";
   document.getElementById("viewPhone").textContent=p.phone||"Not added";
@@ -671,7 +671,7 @@ async function createApplication(key,job){
     candidate_id:currentUser.id,job_key:key,job_data:job,application_status:"Applied",notes:""
   },{onConflict:"candidate_id,job_key"});
   if(error){alert("Couldn't record application: "+error.message);return}
-  alert("Your application has been added to My Scout.");
+  alert("Your application has been added to MyScout.");
   await loadApplications();
 }
 async function loadApplications(){
