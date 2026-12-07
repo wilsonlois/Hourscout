@@ -281,18 +281,6 @@ let radiusMap=null;
 let radiusCircle=null;
 const postcodeCache={};
 
-function recordScoutVisit(userId){
-  const now=new Date();
-  const key=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  const storageKey="hourscout_scout_visits_"+userId;
-  try{
-    const visits=JSON.parse(localStorage.getItem(storageKey)||"[]");
-    if(!visits.includes(key))visits.push(key);
-    const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-44);
-    const min=cutoff.getFullYear()+"-"+String(cutoff.getMonth()+1).padStart(2,"0")+"-"+String(cutoff.getDate()).padStart(2,"0");
-    localStorage.setItem(storageKey,JSON.stringify(visits.filter(d=>d>=min).slice(-45)));
-  }catch(e){}
-}
 function toggleMyScoutMenu(){
   const menu=document.getElementById("myScoutMenu");
   const button=document.getElementById("myScoutMenuButton");
@@ -520,7 +508,7 @@ async function saveProfile(e){
 async function loadDashboard(user){
   if(recoveryMode)return;
   currentUser=user;
-  recordScoutVisit(user.id);
+
   showOnly("dashboard");
   document.getElementById("viewEmail").textContent=user.email||"";
   const {data,error}=await client.from("candidate_profiles").select("*").eq("id",user.id).maybeSingle();
