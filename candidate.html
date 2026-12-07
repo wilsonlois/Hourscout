@@ -4,14 +4,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Scout | HourScout</title>
+<title>MyScout | HourScout</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f7fb;color:#172b45;font-family:Arial,sans-serif}
 header{background:white;padding:18px;text-align:center;border-bottom:1px solid #e2e8f0}
 .brand{display:flex;align-items:center;justify-content:center;gap:12px}
-.logo{width:62px;height:62px}
+.logo{width:42px;height:42px;flex-shrink:0}
 .brand h1{margin:0;font-size:29px;color:#123d68}
 .brand p{margin:4px 0 0;color:#54708d;font-size:13px}
 main{max-width:760px;margin:24px auto;padding:0 14px}
@@ -44,6 +46,14 @@ button.danger{background:#fce8e8;color:#9c2525}
 .tabs button.active{background:#123d68}
 .section-title{margin-top:0}
 footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
+.radius-modal{position:fixed;inset:0;background:#10243bcc;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px}
+.radius-dialog{background:white;border-radius:16px;padding:18px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 40px #0003}
+.radius-dialog h2{margin:0 0 8px}
+#radiusMap{height:320px;width:100%;border-radius:12px;margin:12px 0;border:1px solid #dce5ef}
+.radius-controls{display:flex;align-items:center;gap:12px}
+.radius-controls input{flex:1}
+.radius-value{font-weight:bold;color:#174c7b;min-width:82px;text-align:right}
+@media(max-width:430px){#radiusMap{height:270px}.radius-controls{align-items:stretch;flex-direction:column}.radius-value{text-align:left}}
 @media(max-width:430px){.checkgrid{grid-template-columns:1fr}.times{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -57,13 +67,13 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
       <path d="M34 75 Q35 58 43 52 Q50 48 57 52 Q65 58 66 75 Q50 84 34 75Z" fill="#1765A8"/>
       <path d="M39 53 Q50 47 61 53 L57 62 Q50 67 43 62Z" fill="#124C80"/>
     </svg>
-    <div><h1>My Scout</h1><p>Your personal HourScout profile</p></div>
+    <div><h1>MyScout</h1><p>Your personal HourScout profile</p></div>
   </div>
 </header>
 
 <main>
 <section class="card" id="authPanel">
-  <h2>Welcome to My Scout</h2>
+  <h2>Welcome to MyScout</h2>
   <p>Log in to see your profile and matching jobs, or create a free account.</p>
   <div id="authMessage" class="status hidden"></div>
   <label for="email">Email address</label>
@@ -88,7 +98,7 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
 
 <section id="dashboard" class="hidden">
   <div class="card">
-    <h2 id="welcomeTitle">Welcome to My Scout</h2>
+    <h2 id="welcomeTitle">Welcome to MyScout</h2>
     <p class="small">Your working preferences and job opportunities in one place.</p>
     <div id="profileMessage" class="status hidden"></div>
     <div id="profileView">
@@ -121,14 +131,15 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
 
       <label for="radius">How far are you willing to travel?</label>
       <select id="radius">
-        <option value="5">5 miles</option>
-        <option value="10">10 miles</option>
-        <option value="15">15 miles</option>
-        <option value="20">20 miles</option>
-        <option value="25">25 miles</option>
-        <option value="50">50 miles</option>
+        <option value="5">5 miles</option><option value="10">10 miles</option>
+        <option value="15">15 miles</option><option value="20">20 miles</option>
+        <option value="25">25 miles</option><option value="30">30 miles</option>
+        <option value="35">35 miles</option><option value="40">40 miles</option>
+        <option value="45">45 miles</option><option value="50">50 miles</option>
         <option value="0">Any distance</option>
       </select>
+      <button type="button" class="secondary" onclick="openRadiusMap()">See my travel area on a map</button>
+      <p class="small">Choose a distance you feel comfortable travelling. The map shows an approximate radius around your postcode.</p>
 
       <h3>Where would you like to work?</h3>
       <p class="small">You can choose more than one.</p>
@@ -207,13 +218,29 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
 
   <div class="card">
     <h3>Your HourScout account</h3>
-    <p class="small">You can return to My Scout whenever you want to update your details.</p>
+    <p class="small">You can return to MyScout whenever you want to update your details.</p>
     <button class="secondary" onclick="signOut()">Log out</button>
   </div>
 </section>
 </main>
 
-<footer>My Scout · Part of HourScout · Find work that fits your life.</footer>
+<div id="radiusModal" class="radius-modal hidden" role="dialog" aria-modal="true" aria-labelledby="radiusTitle">
+  <div class="radius-dialog">
+    <h2 id="radiusTitle">Your travel area</h2>
+    <p class="small" id="radiusMapMessage">The circle shows the approximate distance you are happy to travel from your postcode.</p>
+    <div id="radiusMap"></div>
+    <label for="radiusSlider">Adjust your travel distance</label>
+    <div class="radius-controls">
+      <input id="radiusSlider" type="range" min="5" max="50" step="5" value="10" oninput="updateRadiusFromMap(this.value)">
+      <span class="radius-value" id="radiusSliderValue">10 miles</span>
+    </div>
+    <p class="small">This is a straight-line radius, not driving distance. Actual journey times depend on roads and traffic.</p>
+    <button type="button" onclick="closeRadiusMap()">Use this distance</button>
+    <button type="button" class="secondary" onclick="closeRadiusMap()">Close</button>
+  </div>
+</div>
+
+<footer>MyScout · Part of HourScout · Find work that fits your life.</footer>
 
 <script>
 const SUPABASE_URL="https://yrrzjuafhfmdsrwbbihr.supabase.co";
@@ -226,6 +253,8 @@ let allJobs=[];
 let savedRows=[];
 let applicationRows=[];
 let recoveryMode=false;
+let radiusMap=null;
+let radiusCircle=null;
 const postcodeCache={};
 
 function msg(id,text){
@@ -321,6 +350,54 @@ function fillEditor(p){
     document.getElementById("finish-"+day).value=av[day]?.finish||"";
     toggleDay(day);
   });
+}
+async function openRadiusMap(){
+  const modal=document.getElementById("radiusModal");
+  const message=document.getElementById("radiusMapMessage");
+  const postcode=document.getElementById("postcode").value.trim()||savedProfile.postcode||"";
+  const radius=Number(document.getElementById("radius").value||10);
+  document.getElementById("radiusSlider").value=String(radius===0?50:radius);
+  updateRadiusLabel(radius);
+  modal.classList.remove("hidden");
+  if(!postcode){
+    message.textContent="Add your postcode to see your travel area on the map, then open this again.";
+    return;
+  }
+  message.textContent="Finding your postcode on the map…";
+  const point=await getPostcodePoint(postcode);
+  if(!point){
+    message.textContent="We couldn't find that postcode. Please check it and try again.";
+    return;
+  }
+  message.textContent="Your approximate travel area around "+postcode.toUpperCase()+".";
+  if(!radiusMap){
+    radiusMap=L.map("radiusMap").setView([point.lat,point.lon],11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(radiusMap);
+  }
+  radiusMap.setView([point.lat,point.lon],radius===0?9:radius<=10?12:radius<=25?11:10);
+  if(radiusCircle)radiusCircle.remove();
+  radiusCircle=L.circle([point.lat,point.lon],{
+    radius:(radius===0?50:radius)*1609.344,
+    color:"#1765a8",weight:2,fillColor:"#4b9bd8",fillOpacity:0.16
+  }).addTo(radiusMap);
+  L.marker([point.lat,point.lon]).addTo(radiusMap).bindPopup("Your starting point").openPopup();
+  setTimeout(()=>radiusMap.invalidateSize(),150);
+}
+function updateRadiusLabel(value){
+  document.getElementById("radiusSliderValue").textContent=value+" miles";
+}
+function updateRadiusFromMap(value){
+  const miles=Number(value);
+  updateRadiusLabel(miles);
+  const select=document.getElementById("radius");
+  const option=[...select.options].find(o=>Number(o.value)===miles);
+  if(option)select.value=String(miles);
+  if(radiusCircle)radiusCircle.setRadius(miles*1609.344);
+}
+function closeRadiusMap(){
+  document.getElementById("radiusModal").classList.add("hidden");
 }
 function splitCandidateLocation(value){
   const parts=String(value||"").split(",");
