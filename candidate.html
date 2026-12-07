@@ -95,8 +95,9 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
       <div class="profile-line"><strong>Full name</strong><span id="viewName">Not added</span></div>
       <div class="profile-line"><strong>Email</strong><span id="viewEmail"></span></div>
       <div class="profile-line"><strong>Phone</strong><span id="viewPhone">Not added</span></div>
-      <div class="profile-line"><strong>Town or postcode</strong><span id="viewLocation">Not added</span></div>
-      <div class="profile-line"><strong>Travel postcode</strong><span id="viewPostcode">Not added</span></div>
+      <div class="profile-line"><strong>Town or city</strong><span id="viewLocation">Not added</span></div>
+      <div class="profile-line"><strong>County</strong><span id="viewCounty">Not added</span></div>
+      <div class="profile-line"><strong>Postcode for travel distance</strong><span id="viewPostcode">Not added</span></div>
       <div class="profile-line"><strong>Travel radius</strong><span id="viewRadius">10 miles</span></div>
       <div class="profile-line"><strong>Work location preference</strong><span id="viewWork">Any</span></div>
       <div class="profile-line"><strong>Preferred sectors</strong><span id="viewSectors">Not added</span></div>
@@ -111,9 +112,11 @@ footer{text-align:center;padding:24px;color:#64748b;font-size:13px}
       <input id="fullName" type="text" placeholder="Your full name">
       <label for="phone">Phone number (optional)</label>
       <input id="phone" type="tel" placeholder="Your phone number">
-      <label for="location">Town</label>
-      <input id="location" type="text" placeholder="Your town">
-      <label for="postcode">Postcode for travel distance</label>
+      <label for="town">Town or city</label>
+      <input id="town" type="text" placeholder="For example, Maidstone">
+      <label for="county">County</label>
+      <input id="county" type="text" placeholder="For example, Kent">
+      <label for="postcode">Your postcode (for travel distance)</label>
       <input id="postcode" type="text" placeholder="For example, SE18 1AA">
 
       <label for="radius">How far are you willing to travel?</label>
@@ -301,7 +304,9 @@ function selectedValues(selector){
 function fillEditor(p){
   document.getElementById("fullName").value=p.full_name||"";
   document.getElementById("phone").value=p.phone||"";
-  document.getElementById("location").value=p.location||"";
+  const place=splitCandidateLocation(p.location||"");
+  document.getElementById("town").value=place.town;
+  document.getElementById("county").value=place.county;
   document.getElementById("postcode").value=p.postcode||"";
   document.getElementById("radius").value=String(p.radius_miles??10);
   document.querySelectorAll("#sectorChoices input").forEach(x=>x.checked=(p.sectors||[]).includes(x.value));
@@ -317,12 +322,18 @@ function fillEditor(p){
     toggleDay(day);
   });
 }
+function splitCandidateLocation(value){
+  const parts=String(value||"").split(",");
+  return {town:(parts.shift()||"").trim(),county:parts.join(",").trim()};
+}
 function displayProfile(p){
+  const place=splitCandidateLocation(p.location||"");
   document.getElementById("welcomeTitle").textContent=p.full_name?"Welcome, "+p.full_name:"Welcome to My Scout";
   document.getElementById("viewName").textContent=p.full_name||"Not added";
   document.getElementById("viewEmail").textContent=currentUser.email||"";
   document.getElementById("viewPhone").textContent=p.phone||"Not added";
-  document.getElementById("viewLocation").textContent=p.location||"Not added";
+  document.getElementById("viewLocation").textContent=place.town||"Not added";
+  document.getElementById("viewCounty").textContent=place.county||"Not added";
   document.getElementById("viewPostcode").textContent=p.postcode||"Not added";
   document.getElementById("viewRadius").textContent=(p.radius_miles===0?"Any distance":(p.radius_miles||10)+" miles");
   document.getElementById("viewWork").textContent=(p.work_preferences||["Any"]).join(", ");
@@ -358,7 +369,7 @@ async function saveProfile(e){
     id:currentUser.id,
     full_name:document.getElementById("fullName").value.trim(),
     phone:document.getElementById("phone").value.trim(),
-    location:document.getElementById("location").value.trim(),
+    location:[document.getElementById("town").value.trim(),document.getElementById("county").value.trim()].filter(Boolean).join(", "),
     postcode:document.getElementById("postcode").value.trim().toUpperCase(),
     radius_miles:Number(document.getElementById("radius").value),
     work_preferences,
@@ -449,67 +460,45 @@ function normalMode(s){
   return "";
 }
 async function matchJob(job,profile,candidatePoint){
-
-  // Check working days and hours first.
+  // Availability is checked before location, so location details cannot hide
+  // a clear no-match on the candidate's selected days.
   const hours=compareHours(job,profile);
-
-  // Wrong days or no overlap means no match.
   if(hours==="none")return {type:"none"};
 
   const mode=normalMode(workMode(job));
   const prefs=profile.work_preferences||["Any"];
-
-  // Check work location preference.
-  if(!mode){
-    return {type:hours,reason:"Work location to confirm"};
-  }
-
-  if(!prefs.includes("Any")&&!prefs.includes(mode)){
-    return {type:"none"};
-  }
-
-  // Remote jobs do not need a travel distance.
-  if(mode==="Remote"){
-    return {type:hours,reason:"Remote"};
-  }
+  if(mode&& !prefs.includes("Any")&&!prefs.includes(mode))return {type:"none"};
+  if(mode==="Remote")return {type:hours,reason:"Remote"};
+  if(!mode)return {type:hours,reason:"Work location to confirm"};
 
   const jobPC=job.postcode||job.postal_code||"";
+  const radius=Number(profile.radius_miles??10);
 
-  // Use postcode for accurate distance where available.
-  if(jobPC&&profile.postcode&&Number(profile.radius_miles)!==0){
+  // Use postcodes for distance whenever both are available. A radius of 0
+  // means any distance, not that the location should be ignored.
+  if(jobPC&&profile.postcode){
     const jobPoint=await getPostcodePoint(jobPC);
-
-    if(!candidatePoint||!jobPoint){
-      return {type:hours,reason:"Location to confirm"};
-    }
-
+    if(!candidatePoint||!jobPoint)return {type:hours,reason:"Location to confirm"};
     const distance=distanceMiles(candidatePoint,jobPoint);
-
-    if(distance>Number(profile.radius_miles||10)){
-      return {type:"none"};
-    }
-
-    return {
-      type:hours,
-      reason:distance.toFixed(1)+" miles away"
-    };
+    if(radius!==0&&distance>radius)return {type:"none"};
+    return {type:hours,reason:distance.toFixed(1)+" miles away"};
   }
 
-  // Without postcodes, compare the town names.
-  const candidateTown=String(profile.location||"").trim().toLowerCase();
-  const jobTown=String(job.location||"").trim().toLowerCase();
+  // Without two postcodes, compare town and county to avoid same-name places.
+  const candidatePlace=splitCandidateLocation(profile.location||"");
+  const jobTown=String(job.location||job.town||"").trim().toLowerCase();
+  const jobCounty=String(job.county||"").trim().toLowerCase();
+  const candidateTown=candidatePlace.town.toLowerCase();
+  const candidateCounty=candidatePlace.county.toLowerCase();
 
   if(candidateTown&&jobTown&&candidateTown===jobTown){
-    return {type:hours,reason:"Town matches; exact distance not confirmed"};
-  }
-
-  return {type:hours,reason:"Location to confirm"};
-}
+    if(candidateCounty&&jobCounty){
+      if(candidateCounty!==jobCounty)return {type:"none"};
+      return {type:hours,reason:"Town and county match; exact distance not confirmed"};
     }
+    return {type:hours,reason:"Town matches; county or exact distance to confirm"};
   }
-  const hours=compareHours(job,profile);
-  if(hours==="none")return {type:"none"};
-  return {type:hours,reason:distance===null?(mode==="Remote"?"Remote":"Distance not required"):distance.toFixed(1)+" miles away"};
+  return {type:hours,reason:"Location to confirm"};
 }
 function jobKey(job){
   return String(job.id||job.job_id||[job.title,job.employer,job.location,job.postcode].join("|"));
