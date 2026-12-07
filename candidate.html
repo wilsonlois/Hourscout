@@ -730,7 +730,7 @@ async function loadApplications(){
       <p>${safe(row.job_data?.employer||"")}</p>
       <label for="status-${row.id}">Application status</label>
       <select id="status-${row.id}">
-        ${["Applied","Interview","Offer","Unsuccessful","Withdrawn"].map(s=>`<option ${row.application_status===s?"selected":""}>${s}</option>`).join("")}
+        ${["Applied","Interview","Offer","Hired","Unsuccessful","Withdrawn"].map(s=>`<option ${row.application_status===s?"selected":""}>${s}</option>`).join("")}
       </select>
       <label for="notes-${row.id}">Notes</label>
       <textarea id="notes-${row.id}">${safe(row.notes||"")}</textarea>
